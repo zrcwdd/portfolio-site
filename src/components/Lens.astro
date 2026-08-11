@@ -1,0 +1,45 @@
+---
+/**
+ * The ambient lens — section 0.
+ *
+ * A 56px survey grid that exists only where the two mask blobs are. There is no
+ * pointer tracking: both blobs drive themselves on summed sine pairs, animated
+ * from the shared rAF loop in phase 5. Purely decorative, so it is aria-hidden
+ * and cannot take pointer events.
+ *
+ * Starts at opacity 0 and is faded in by script, so it never flashes before the
+ * drift has positioned it — and stays invisible entirely under reduced motion.
+ */
+---
+
+<div class="lens" data-lens aria-hidden="true"></div>
+
+<style>
+  .lens {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--d-lens) linear;
+
+    background-image:
+      linear-gradient(to right, var(--a, #9184d9) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--a, #9184d9) 1px, transparent 1px);
+    background-size: 56px 56px;
+
+    /* Two radial blobs, not one: a single mask reads as a spotlight, a pair
+       reads as a survey instrument sweeping the page. */
+    --mask:
+      radial-gradient(260px 260px at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.5), transparent 72%),
+      radial-gradient(210px 210px at var(--mx2, 50%) var(--my2, 50%), rgba(0, 0, 0, 0.42), transparent 72%);
+    mask-image: var(--mask);
+    -webkit-mask-image: var(--mask);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lens {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+/**
+ * mywafito.com/work — one page, one scroll.
+ */
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Record from '../components/Record.astro';
+import Method from '../components/Method.astro';
+import Who from '../components/Who.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import Seam from '../components/exhibits/Seam.astro';
+import Rig from '../components/exhibits/Rig.astro';
+import Wire from '../components/exhibits/Wire.astro';
+
+---
+
+<Layout>
+  <main>
+    <Hero />
+
+    <Seam />
+
+    <Rig />
+
+    <Wire />
+
+    <Record />
+    <Method />
+    <Who />
+    <Contact />
+  </main>
+
+  <Footer />
+</Layout>

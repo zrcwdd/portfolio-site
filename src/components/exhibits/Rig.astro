@@ -1,0 +1,342 @@
+---
+/**
+ * 3. Exhibit 02 — The rig (#morph)
+ *
+ * A real site in a measuring frame. Pressing Mobile/Desktop transitions the
+ * frame's WIDTH; the container queries inside reflow the site as it travels.
+ * The motion is the browser's own interpolation of a CSS transition — there is
+ * no scroll hijack, no sticky pin and no scrubbing anywhere in this exhibit.
+ */
+import RigDemo from './RigDemo.astro';
+---
+
+{/* Intro sits in its own section, as in the design: the rig itself gets the
+    #morph anchor so the HUD tracks the instrument, not the preamble. */}
+<section class="section">
+  <div class="rig-intro">
+    <div data-split class="split">
+      <div>
+        <div class="eyebrow rig-intro__eyebrow">Exhibit 02 · The rig</div>
+        <div class="numeral">02</div>
+      </div>
+      <div>
+        <h2 data-rise class="h2 rig-intro__h2">Everyone says responsive. Watch one happen.</h2>
+        <p data-rise class="lead rig-intro__lead">
+          Below is a working website in a measuring rig — live HTML, live grid, live container
+          queries. Press the two buttons and its viewport travels between 390px and desktop while
+          the page inside re-thinks itself: navigation, columns, type scale, spacing. Nothing is
+          hidden; the layout is reconsidered.
+        </p>
+        <p data-rise class="rig-intro__note">
+          Press mobile or desktop · demonstration layout, fictional company
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="morph" class="rig-section" aria-label="Responsive demonstration">
+  <div class="rig">
+    <div class="rig__controls">
+      <div class="rig__buttons">
+        <button type="button" data-rig-btn="phone" aria-pressed="true">Mobile</button>
+        <button type="button" data-rig-btn="desktop" aria-pressed="false">Desktop</button>
+      </div>
+
+      <div class="rig__readout">
+        {/* Authored by script on the same curve as the width transition — see
+            the note in scripts/rig.ts. Never measured off the DOM. */}
+        <span class="rig__px" data-rig-read>390</span>
+        <span class="rig__unit">px wide</span>
+        <span class="rig__pan" data-rig-pan>· scroll to pan</span>
+      </div>
+    </div>
+
+    <div class="rig__stage" data-rig-stage>
+      <div class="rig__frame" data-rig-frame>
+        <div class="rig__chrome">
+          <span data-rig-chrome>Mobile</span>
+          <span>meridian-trading.om</span>
+        </div>
+        <RigDemo />
+      </div>
+    </div>
+
+    <div data-split class="rig__foot">
+      <div class="rig__railwrap">
+        <div class="rig__rail">
+          <div class="rig__fill" data-rig-fill></div>
+          <span class="rig__tick" data-rig-tick></span>
+          <span class="rig__head" data-rig-head></span>
+        </div>
+        <div class="rig__labels">
+          <span data-rig-l1>390 · mobile</span>
+          <span data-rig-l2>desktop</span>
+        </div>
+      </div>
+
+      <p class="rig__note" data-rig-note>
+        One column. Navigation is a menu button, the hero image is gone, the type has stepped down —
+        nothing is hidden, the layout is re-thought.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* --- intro ------------------------------------------------------------ */
+  .rig-intro {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: var(--pad-block) var(--pad-inline) clamp(20px, 4vh, 40px);
+  }
+
+  .rig-intro .split {
+    align-items: end;
+  }
+
+  .rig-intro__eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .rig-intro__h2 {
+    max-width: 24ch;
+    margin-bottom: 18px;
+  }
+
+  .rig-intro__lead {
+    max-width: 62ch;
+    margin-bottom: 12px;
+  }
+
+  .rig-intro__note {
+    font-family: var(--f-mono);
+    font-size: var(--t-eyebrow);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* --- the rig ---------------------------------------------------------- */
+  .rig-section {
+    position: relative;
+  }
+
+  /* The middle row is a fixed band: the stage never changes height as the
+     frame travels, so nothing below it can be pushed around. */
+  .rig {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto clamp(320px, 58vh, 520px) auto;
+    gap: clamp(14px, 2.4vh, 26px);
+    padding: clamp(16px, 3vh, 30px) var(--pad-inline) clamp(52px, 8vh, 92px);
+    max-width: var(--wrap);
+    margin: 0 auto;
+  }
+
+  .rig__controls {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* The 1px "gap" between the two buttons is the parent's background showing
+     through — cheaper than a border, and it cannot double up. */
+  .rig__buttons {
+    display: flex;
+    gap: 1px;
+    background: var(--hairline-strong);
+    flex: none;
+  }
+
+  .rig__buttons button {
+    cursor: pointer;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 12px 22px;
+    background: var(--bg);
+    border: 0;
+    color: var(--muted);
+    transition: color var(--d-toggle) var(--e-toggle), background var(--d-toggle) var(--e-toggle);
+  }
+
+  .rig__buttons button[aria-pressed='true'] {
+    background: var(--a, #9184d9);
+    color: var(--bg);
+  }
+
+  /* Pressed state, not scaled: these two sit side by side over a 1px hairline
+     gap, and shrinking either one would open a sliver of that gap and read as
+     a rendering fault. Colour answers instantly instead. */
+  .rig__buttons button:active {
+    background: var(--bg-alt);
+    color: var(--fg);
+    transition-duration: var(--press-ms);
+  }
+
+  .rig__buttons button[aria-pressed='true']:active {
+    background: var(--accent-hi);
+    color: var(--bg);
+  }
+
+  .rig__readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .rig__px {
+    font-family: var(--f-display);
+    font-weight: 300;
+    font-size: clamp(30px, 4.4vw, 58px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--a, #9184d9);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rig__unit {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Shown only when the stage is too narrow to fit desktop legibly. */
+  .rig__pan {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--a, #9184d9);
+    display: none;
+  }
+
+  .rig__stage {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Authored HERE rather than inline, deliberately: fit() clears
+     style.transition to force an instant, un-animated re-assert, and an
+     inline-only declaration would be destroyed by that clear instead of
+     restored by it. */
+  .rig__frame {
+    position: absolute;
+    top: 0;
+    box-sizing: border-box;
+    width: 390px;
+    left: 50%;
+    transform: translateX(-50%);
+    transform-origin: top center;
+    transition: width var(--d-rig) var(--e-rig), transform var(--d-rig) var(--e-rig);
+    box-shadow: var(--shadow-rig);
+    /* will-change is set by script immediately before a travel and cleared on
+       transitionend — leaving it on permanently keeps a compositor layer alive
+       for a widget that is idle almost all of the time. */
+  }
+
+  .rig__chrome {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    background: var(--bg);
+    font-family: var(--f-mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  /* --- rail & caption ---------------------------------------------------- */
+  .rig__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 14px clamp(24px, 4vw, 56px);
+    align-items: end;
+  }
+
+  .rig__railwrap {
+    display: grid;
+    gap: 9px;
+  }
+
+  .rig__rail {
+    position: relative;
+    height: 1px;
+    background: rgba(233, 233, 237, 0.18);
+  }
+
+  .rig__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 1px;
+    width: 0%;
+    background: var(--a, #9184d9);
+  }
+
+  /* The 720px mark — where the site inside changes its mind. */
+  .rig__tick {
+    position: absolute;
+    top: -4px;
+    left: 40%;
+    width: 1px;
+    height: 9px;
+    background: var(--muted-2);
+    display: block;
+  }
+
+  .rig__head {
+    position: absolute;
+    top: -5px;
+    left: 0%;
+    width: 2px;
+    height: 11px;
+    background: var(--a, #9184d9);
+    display: block;
+  }
+
+  .rig__labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  /* Whichever end of the travel is currently selected. */
+  .rig__labels span.is-on {
+    color: var(--a, #9184d9);
+  }
+
+  /* min-height holds three lines so the caption swap cannot reflow the page. */
+  .rig__note {
+    font-size: clamp(13px, 1.2vw, 15px);
+    line-height: 1.55;
+    color: var(--fg-3);
+    margin: 0;
+    max-width: 66ch;
+    min-height: 3.2em;
+    transition: opacity 240ms var(--e-toggle);
+  }
+</style>
+
+<script>
+  import { initRig } from '../../scripts/rig';
+  import { deferInit } from '../../scripts/defer';
+
+  deferInit(document.querySelector('[data-rig-stage]'), initRig);
+</script>

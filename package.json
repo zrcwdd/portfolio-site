@@ -1,0 +1,38 @@
+{
+  "name": "wafito-work",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A one-page portfolio built around three working interactive exhibits \u2014 a draggable bilingual layout comparison, a live responsive rig, and a scroll-tracked infrastructure wire. Astro 5, TypeScript, zero runtime dependencies.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "sync:site": "node tools/sync-to-site.mjs",
+    "fonts": "node tools/fetch-fonts.mjs",
+    "verify": "node tools/verify-seam.mjs && node tools/verify-rig.mjs && node tools/verify-instruments.mjs && node tools/verify-form.mjs && node tools/verify-page.mjs",
+    "images": "node tools/build-images.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "astro": "^5.14.1",
+    "lighthouse": "^12.8.2",
+    "puppeteer-core": "^23.11.1",
+    "typescript": "^5.9.2",
+    "wrangler": "^4.120.0"
+  },
+  "license": "MIT",
+  "author": "Ibrahim Ismail",
+  "homepage": "https://mywafito.com/work",
+  "keywords": [
+    "astro",
+    "typescript",
+    "container-queries",
+    "rtl",
+    "arabic",
+    "accessibility",
+    "cloudflare-pages",
+    "no-dependencies"
+  ]
+}

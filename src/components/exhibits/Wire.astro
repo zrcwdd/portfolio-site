@@ -1,0 +1,210 @@
+---
+/**
+ * 4. Exhibit 03 — The invisible half (#stack)
+ *
+ * The infrastructure under a launch, as a wire the scroll runs along. The fill
+ * and the dot states are driven from the shared instrument loop — see
+ * scripts/instruments.ts — not from a per-widget rAF.
+ */
+
+const steps = [
+  {
+    n: '01',
+    k: 'Domain',
+    t: 'Registered in your name',
+    b: 'Yours, not held hostage in an agency account. Transfer lock, renewal and registrar contacts set up correctly the first time.',
+  },
+  {
+    n: '02',
+    k: 'DNS',
+    t: 'Records that resolve everywhere',
+    b: 'A, CNAME, MX, SPF, DKIM and DMARC. The reason your invoices land in inboxes instead of spam folders.',
+  },
+  {
+    n: '03',
+    k: 'SSL',
+    t: 'Issued, forced, auto-renewing',
+    b: 'No browser warning has ever won a client. HTTPS everywhere, HTTP redirected, renewal automated so it cannot lapse quietly.',
+  },
+  {
+    n: '04',
+    k: 'Business email',
+    t: 'you@yourcompany',
+    b: 'Mailboxes, aliases and signatures connected to the domain. A gmail address on a tender document costs more than it saves.',
+  },
+  {
+    n: '05',
+    k: 'Edge & performance',
+    t: 'Fast on a phone, on a real network',
+    b: 'Cloudflare, caching, compression, image discipline. Performance is a build decision, not a plugin bought afterwards.',
+  },
+  {
+    n: '06',
+    k: 'Hosting & care',
+    t: 'Deployed by us, watched after',
+    b: 'Production deployment, backups, and the same person available after launch. You are not sent a folder of files and a good-luck message.',
+  },
+];
+---
+
+<section id="stack" class="section section--alt">
+  <div class="wire">
+    <div data-split class="split wire__grid">
+      {/* data-stick is switched to position:static below 900px in global.css —
+          stacked, it has nothing beside it to hold and would otherwise float
+          over the list and the section after it. */}
+      <div data-stick class="wire__col">
+        <div class="eyebrow wire__eyebrow">Exhibit 03 · The invisible half</div>
+        <div class="numeral wire__numeral">03</div>
+        <h2 data-rise class="wire__h2">The half nobody shows you.</h2>
+        <p data-rise class="wire__lead">
+          A design is a picture until the wire underneath it works. This is the path we configure as
+          part of delivery — not sold back to you later as discoveries. Scroll and follow the packet.
+        </p>
+      </div>
+
+      <ol class="wire__list" data-wire>
+        <div class="wire__track" aria-hidden="true"></div>
+        <div class="wire__fill" data-wire-fill aria-hidden="true"></div>
+
+        {
+          steps.map((s, i) => (
+            <li data-node class:list={['wire__item', { 'wire__item--last': i === steps.length - 1 }]}>
+              <span data-dot class="wire__dot" aria-hidden="true" />
+              <div class="wire__k">
+                {s.n} · {s.k}
+              </div>
+              <div class="wire__t">{s.t}</div>
+              <p class="wire__b">{s.b}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wire {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: var(--pad-block) var(--pad-inline);
+  }
+
+  .wire__grid {
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .wire__col {
+    position: sticky;
+    top: clamp(24px, 6vh, 60px);
+  }
+
+  .wire__eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .wire__numeral {
+    margin-bottom: 22px;
+  }
+
+  .wire__h2 {
+    font-family: var(--f-display);
+    font-weight: 300;
+    font-size: clamp(28px, 3.4vw, 44px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin: 0 0 16px;
+    max-width: 18ch;
+  }
+
+  .wire__lead {
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: var(--fg-3);
+    margin: 0;
+    max-width: 42ch;
+  }
+
+  /* --- the wire ---------------------------------------------------------- */
+  .wire__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  /* Inset 10px top and bottom so the track begins and ends inside the first
+     and last dots rather than running past them. */
+  .wire__track {
+    position: absolute;
+    left: 7px;
+    top: 10px;
+    bottom: 10px;
+    width: 1px;
+    background: var(--hairline-strong);
+  }
+
+  .wire__fill {
+    position: absolute;
+    left: 7px;
+    top: 10px;
+    width: 1px;
+    height: 0%;
+    background: var(--a, #9184d9);
+    box-shadow: var(--glow-wire);
+  }
+
+  .wire__item {
+    position: relative;
+    padding: 0 0 clamp(26px, 4vh, 44px) 38px;
+  }
+
+  .wire__item--last {
+    padding-bottom: 6px;
+  }
+
+  .wire__dot {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 15px;
+    height: 15px;
+    border: 1px solid var(--line-dim);
+    background: var(--bg-alt);
+    display: block;
+    transition: border-color 300ms linear, background 300ms linear;
+  }
+
+  /* Set by the instrument loop as the fill head passes each node. */
+  .wire__dot.is-on {
+    border-color: var(--a, #9184d9);
+    background: var(--a, #9184d9);
+  }
+
+  .wire__k {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .wire__t {
+    font-family: var(--f-display);
+    font-size: var(--t-card-title);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    margin-bottom: 7px;
+  }
+
+  .wire__b {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--fg-4);
+    margin: 0;
+    max-width: 52ch;
+  }
+</style>

@@ -1,0 +1,138 @@
+---
+import { asset } from '../lib/paths';
+import { config, meta } from '../config';
+import Lens from '../components/Lens.astro';
+import Hud from '../components/Hud.astro';
+
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+/* The @font-face block is inlined rather than linked: it is 8kB, it is
+   render-blocking as a stylesheet, and nothing can start fetching a font until
+   it has parsed. Read from public/ so the generated file stays the single
+   source of truth — `npm run fonts` rewrites it and this picks it up. */
+import fontFaces from '../../public/fonts.css?raw';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = meta.title, description = meta.description } = Astro.props;
+
+const ogImage = new URL(asset('img/og.png'), 'https://mywafito.com').href;
+
+/* Every value below is taken from the page's own copy or from README.md.
+   Nothing here is inferred, rounded or filled in — the same rule the record
+   table follows. No priceRange, no ratings, no employee count. */
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'WafiTo',
+  description,
+  url: meta.canonical,
+  email: meta.email,
+  telephone: meta.whatsapp,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Salalah',
+    addressCountry: 'OM',
+  },
+  areaServed: { '@type': 'Country', name: 'Oman' },
+  founder: { '@type': 'Person', name: 'Ibrahim Ismail' },
+  availableLanguage: ['en', 'ar'],
+  sameAs: [meta.whatsappHref],
+};
+
+/* The three faces carrying almost all visible text, preloaded so they are in
+   flight before the CSS that references them has been parsed. The Arabic face
+   is deliberately NOT preloaded — it is only needed once Exhibit 01 is on
+   screen, and the layout code re-measures on document.fonts.ready anyway. */
+const preload = [
+  'fonts/bricolagegrotesque-var-latin.woff2',
+  'fonts/inter-400-latin.woff2',
+  'fonts/ibmplexmono-400-latin.woff2',
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={meta.canonical} />
+    <meta name="theme-color" content="#0b0c14" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WafiTo" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content={meta.canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+    {preload.map((f) => <link rel="preload" as="font" type="font/woff2" crossorigin href={asset(f)} />)}
+    <style is:inline set:html={fontFaces}></style>
+
+    <!-- Favicons are the parent site's; this route inherits them rather than
+         competing with them. Deliberately root-relative. -->
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+
+    <script is:inline>
+      // Blocking, and deliberately so: this runs before the body parses, so the
+      // reveal start state is in place before the first paint. Doing it from a
+      // deferred module instead lets the visitor see content, then see it
+      // vanish, then watch it animate back.
+      document.documentElement.classList.add('js');
+
+      // The safety net lives here rather than inside the module it protects: if
+      // that module fails to load, throws, or is blocked, this still fires and
+      // no content is left invisible. ~2.6s, per the spec.
+      //
+      // But ONLY if the module never got as far as arming its observer. Firing
+      // this unconditionally — which is what the prototype does — reveals the
+      // whole document 2.6s after load, and this page is ~9,500px tall, so
+      // every reveal below the fold would already be showing by the time you
+      // scrolled to it. The observer, once armed, runs its own in-viewport
+      // sweep for the case where it is alive but silently not firing.
+      setTimeout(function () {
+        var r = document.documentElement;
+        if (!r.classList.contains('reveal-armed')) r.classList.add('reveal-all');
+      }, 2600);
+    </script>
+  </head>
+
+  <body>
+    <!-- The one accent, written once here. Every accent usage on the page reads
+         var(--a), so this attribute is the only place the colour is set. Server
+         -rendered rather than scripted: no flash, and no inline JS to allow. -->
+    <div class="root" data-root style={`--a: ${config.accent};`}>
+      {config.showLens && <Lens />}
+
+      <div class="shell">
+        <slot />
+      </div>
+
+      <Hud />
+    </div>
+
+    <script>
+      // Every scroll-linked instrument on the page, on one loop.
+      import { initInstruments, initReveal } from '../scripts/instruments';
+      initInstruments();
+      initReveal();
+    </script>
+  </body>
+</html>

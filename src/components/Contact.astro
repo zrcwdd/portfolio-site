@@ -1,0 +1,335 @@
+---
+/**
+ * 8. Contact (#contact)
+ *
+ * The form posts to a Cloudflare Pages Function at the same origin, which is
+ * what keeps it inside the parent site's `form-action 'self'` CSP. It works
+ * with JavaScript disabled — real action, real method, and the function
+ * redirects back with a state to render.
+ */
+import { asset } from '../lib/paths';
+import { config, meta } from '../config';
+
+const endpoint = config.formEndpoint || asset('api/enquiry');
+
+const rows = [
+  { k: 'Email', v: meta.email, href: `mailto:${meta.email}` },
+  { k: 'WhatsApp', v: meta.whatsapp, href: meta.whatsappHref, external: true },
+  { k: 'Reply', v: '1–2 business days · by Ibrahim' },
+];
+---
+
+<section id="contact" class="section section--alt">
+  <div class="section__inner contact">
+    <div class="eyebrow contact__eyebrow">Write to us</div>
+
+    <h2 data-wipe class="contact__h2">Tell us what your business needs to do online.</h2>
+
+    <div data-split class="split contact__split">
+      <div>
+        <p class="contact__intro">
+          Every enquiry is reviewed personally, usually within one to two business days. No sales
+          sequence, no automated follow-ups.
+        </p>
+
+        <div class="contact__table">
+          {
+            rows.map((r, i) => (
+              <div class:list={['contact__row', { 'contact__row--last': i === rows.length - 1 }]}>
+                <span class="contact__k">{r.k}</span>
+                {r.href ? (
+                  <a
+                    href={r.href}
+                    class="contact__v"
+                    target={r.external ? '_blank' : undefined}
+                    rel={r.external ? 'noopener' : undefined}
+                  >
+                    {r.v}
+                  </a>
+                ) : (
+                  <span class="contact__v contact__v--plain">{r.v}</span>
+                )}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <form class="form" data-form data-mode={config.contactMode} method="post" action={endpoint}>
+        <label for="xf-name">Your name</label>
+        <input id="xf-name" name="name" type="text" required maxlength="120" autocomplete="name" />
+
+        <label for="xf-email">Email</label>
+        <input id="xf-email" name="email" type="email" required maxlength="200" autocomplete="email" />
+
+        <label for="xf-org">Business — optional</label>
+        <input
+          id="xf-org"
+          name="organisation"
+          type="text"
+          maxlength="160"
+          autocomplete="organization"
+        />
+
+        <label for="xf-msg">What are you trying to achieve?</label>
+        <textarea id="xf-msg" name="message" rows="4" required maxlength="6000"></textarea>
+
+        {/* Honeypot. Hidden from people and from assistive technology, left
+            alone by anyone real, and filled in by most naive bots. Not
+            display:none — some bots skip those; this is simply out of the
+            way and untabbable. */}
+        <div class="hp" aria-hidden="true">
+          <label for="xf-website">Website</label>
+          <input id="xf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="form__actions">
+          <button type="submit" data-submit>Send enquiry</button>
+
+          {/* A second route out, for anyone who would rather not fill in a
+              form. Outlined rather than filled: there is one accent on this
+              page and it belongs to the primary action, so hierarchy is carried
+              by weight, not by a second colour. The number lives in config, so
+              it is stated once. */}
+          <a
+            class="form__wa"
+            href={meta.whatsappHref}
+            target="_blank"
+            rel="noopener"
+          >
+            WhatsApp <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        {/* role="status" so a screen reader hears the outcome without the
+            focus being moved out from under the visitor. */}
+        <p class="form__note" data-note role="status" aria-live="polite">
+          Goes straight to {meta.email} — no list, no newsletter, no sequence.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-bottom: clamp(56px, 10vh, 110px);
+  }
+
+  .contact__eyebrow {
+    margin-bottom: clamp(22px, 4vh, 40px);
+  }
+
+  .contact__h2 {
+    font-family: var(--f-display);
+    font-weight: 250;
+    font-size: var(--t-h2-contact);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    margin: 0 0 clamp(30px, 5vh, 56px);
+    max-width: 20ch;
+  }
+
+  .contact__split {
+    align-items: start;
+  }
+
+  .contact__intro {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--fg-3);
+    margin: 0 0 28px;
+    max-width: 40ch;
+  }
+
+  .contact__table {
+    display: grid;
+    gap: 0;
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+
+  .contact__row {
+    border-top: 1px solid var(--hairline);
+    padding: 13px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 92px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+  }
+
+  .contact__row--last {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .contact__k {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .contact__v {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .contact__v--plain {
+    font-size: 13px;
+    color: var(--fg-2);
+    letter-spacing: 0.04em;
+  }
+
+  /* --- the form ----------------------------------------------------------
+     Underline-only fields: no boxes, no fills, no radius. The only state
+     change is the bottom rule going accent on focus. */
+  .form {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .form label {
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 18px 0 6px;
+  }
+
+  .form label:first-of-type {
+    border-top: 1px solid var(--hairline);
+    padding-top: 14px;
+  }
+
+  .form input,
+  .form textarea {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--fg);
+    padding: 0 0 14px;
+    outline: none;
+    transition: border-bottom-color var(--d-toggle) var(--e-toggle);
+  }
+
+  /* 16px is a floor, not a preference: below it iOS zooms the viewport on
+     focus and the visitor is stranded mid-form. */
+  .form input {
+    font-size: clamp(16px, 1.6vw, 20px);
+  }
+
+  .form textarea {
+    font-size: clamp(16px, 1.4vw, 18px);
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .form input:focus,
+  .form textarea:focus {
+    border-bottom-color: var(--a, #9184d9);
+  }
+
+  .form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 26px;
+  }
+
+  .form button {
+    cursor: pointer;
+    background: var(--a, #9184d9);
+    border: 0;
+    color: var(--bg);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px 26px;
+    transition: background var(--d-toggle) var(--e-toggle),
+      transform var(--press-ms) ease-out;
+  }
+
+  .form button:hover:not(:disabled) {
+    background: var(--accent-hi);
+  }
+
+  .form button:active:not(:disabled) {
+    background: var(--accent-hi);
+    transform: scale(var(--press-scale, 0.97));
+    transition-duration: var(--press-ms);
+  }
+
+  .form button:disabled {
+    cursor: default;
+    /* Still legible, still accent — a sent message is a resolved state, not a
+       disabled-looking dead end. */
+    opacity: 0.75;
+  }
+
+  /* Same metrics as the submit so the two read as one control group; the
+     hairline border is the page's own idiom for a secondary surface. */
+  .form__wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--hairline-strong);
+    color: var(--fg-3);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px 26px;
+    transition:
+      border-color var(--d-toggle) var(--e-toggle),
+      color var(--d-toggle) var(--e-toggle),
+      transform var(--press-ms) ease-out;
+  }
+
+  .form__wa:hover {
+    border-color: var(--a, #9184d9);
+    color: var(--fg);
+  }
+
+  .form__wa:active {
+    border-color: var(--a, #9184d9);
+    color: var(--fg);
+    transform: scale(var(--press-scale, 0.97));
+    transition-duration: var(--press-ms);
+  }
+
+  .form__note {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    line-height: 1.7;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    margin: 16px 0 0;
+    transition: color var(--d-toggle) var(--e-toggle);
+  }
+
+  /* Both resolved states — sent AND failed — lift the note to full-strength
+     text. The distinction is carried entirely by the words: no red, no green,
+     nothing that depends on seeing a colour. */
+  .form__note.is-loud {
+    color: var(--fg);
+  }
+
+  /* Honeypot: off-canvas rather than display:none, which some bots skip. */
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  import { initContact } from '../scripts/contact';
+  initContact();
+</script>

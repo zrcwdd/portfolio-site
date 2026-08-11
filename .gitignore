@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+
+# Fonts are fetched, not authored: `npm run fonts` regenerates public/fonts/
+# and public/fonts.css from tools/fetch-fonts.mjs. Committed anyway so a build
+# never depends on Google being reachable — remove these two lines only if you
+# would rather keep the repo lean.
+# public/fonts/
+# public/fonts.css
+
+# Source screenshots for tools/build-images.mjs. Not shipped — the
+# optimised output in public/img/work/ is what deploys.
+originals/
+
+# Proprietary preview-environment runtime that shipped with the design handoff.
+# Not ours to republish; the prototype markup and the spec are kept.
+design/support.js
+design/image-slot.js
+design/_ds/
+
+# Local agent settings — machine paths, no value to anyone else.
+.claude/
+
+# The prompt used to brief the build. Left out of the repo by default; add it
+# back if you would rather show the working.
+INIT_PROMPT.md

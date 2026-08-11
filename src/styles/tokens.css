@@ -1,0 +1,146 @@
+/* Design tokens — every value here is quoted from README.md § Design tokens.
+   Nothing in this file is an approximation; if a number here disagrees with the
+   spec, this file is wrong. */
+
+:root {
+  /* --- surface & text ------------------------------------------------- */
+  --bg: #0b0c14;          /* page, HUD, inverted chips */
+  --bg-alt: #101220;      /* alternating sections: seam, stack, method, contact */
+  --fg: #e9e9ed;          /* primary text */
+  --fg-2: #cfd3e5;        /* dl values, emphasis in mono rows */
+  --fg-3: #b2b6ca;        /* body paragraphs */
+  --fg-4: #9397ab;        /* secondary body, links in mono rows */
+  --muted: #75798c;       /* mono labels, eyebrows */
+  --muted-2: #595d6c;     /* footnotes, inactive HUD, unconfirmed values */
+  --line-dim: #3f424d;    /* inactive dots and separators */
+
+  /* --- the one accent --------------------------------------------------
+     Exposed as --a so a single declaration re-skins every accent usage on the
+     page. Every rule reads var(--a, #9184d9); nothing hard-codes the hex. */
+  --a: #9184d9;
+  --accent-hi: #c8c2ee;   /* link and button hover */
+
+  /* "Salalah / open for work" status */
+  --live-dot: oklch(0.74 0.13 158);
+  --live-label: oklch(0.78 0.11 158);
+
+  /* --- rules & strokes -------------------------------------------------- */
+  --hairline: rgba(233, 233, 237, 0.14);        /* section dividers, table rules */
+  --hairline-strong: rgba(233, 233, 237, 0.16); /* widget borders */
+  --hairline-soft: rgba(233, 233, 237, 0.1);    /* dl row rules */
+  --selection: rgba(145, 132, 217, 0.34);
+  --stroke-accent: rgba(145, 132, 217, 0.5);    /* outlined numerals 01-04 */
+  --stroke-ghost: rgba(233, 233, 237, 0.3);     /* outlined record numerals */
+
+  /* --- glows -----------------------------------------------------------
+     The only shadows on the site, besides the rig frame. */
+  --glow-seam: 0 0 22px rgba(145, 132, 217, 0.7);
+  --glow-wire: 0 0 14px rgba(145, 132, 217, 0.8);
+  --shadow-rig: 0 0 0 1px rgba(233, 233, 237, 0.2), 0 40px 90px rgba(0, 0, 0, 0.65);
+
+  /* --- the demo-site palette -------------------------------------------
+     The fictional client sites inside Exhibits 01 and 02 are deliberately a
+     different, warm, light world so the exhibit reads as a specimen under
+     glass rather than as more of this page. */
+  --demo-paper: #f4f2ee;
+  --demo-card: #fffefb;
+  --demo-ink: #16161a;
+  --demo-rule: #e0ddd5;
+  --demo-body: #55534d;
+  --demo-2: #6b6961;
+  --demo-mono: #8a877e;
+  --demo-art: linear-gradient(148deg, #d9d4c6 0%, #b9b2a0 100%);
+
+  /* --- typefaces -------------------------------------------------------- */
+  --f-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', monospace;
+  --f-arabic: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+
+  /* --- fluid type scale -------------------------------------------------
+     clamp() verbatim from the spec table. */
+  --t-hero: clamp(46px, 11.5vw, 168px);
+  --t-h2: clamp(30px, 4.6vw, 62px);
+  --t-h2-contact: clamp(38px, 8.5vw, 124px);
+  --t-h3-record: clamp(28px, 4vw, 54px);
+  --t-numeral-exhibit: clamp(64px, 9vw, 132px);
+  --t-numeral-record: clamp(72px, 11vw, 168px);
+  --t-lead: clamp(14.5px, 1.35vw, 17px);
+  --t-eyebrow: 10.5px;
+  --t-card-title: clamp(19px, 2vw, 25px);
+
+  /* --- spacing & layout -------------------------------------------------- */
+  --wrap: 1240px;
+  --pad-block: clamp(52px, 9vh, 104px);
+  --pad-inline: clamp(20px, 5vw, 64px);
+  --pad-hero-top: clamp(90px, 14vh, 150px);
+  --split-gap: clamp(24px, 5vw, 64px);
+  --hud-h: 38px;
+
+  /* --- motion -----------------------------------------------------------
+     Durations and curves are load-bearing: the rig's readout is authored on
+     --e-rig at --d-rig so the number and the frame cannot desync. */
+  --e-rise: cubic-bezier(0.22, 1, 0.36, 1);   /* reveals, FAQ */
+  --e-rig: cubic-bezier(0.65, 0.02, 0.25, 1); /* rig width travel */
+  --e-toggle: cubic-bezier(0.4, 0, 0.2, 1);   /* button + caption states */
+  --e-pulse: cubic-bezier(0.45, 0, 0.55, 1);  /* live dot */
+
+  --d-rise: 700ms;
+  --d-wipe: 900ms;
+  --d-rig: 900ms;
+  --d-hint: 1000ms;
+  --d-count: 1100ms;
+  --d-toggle: 260ms;
+  --d-faq: 420ms;
+  --d-lens: 500ms;
+
+  /* The HUD's translucent material. Held as tokens so a preference query can
+     turn it solid without reaching into the component. */
+  --hud-bg: rgba(11, 12, 20, 0.88);
+  --hud-blur: blur(14px);
+
+  /* Border radius is 0 everywhere on this site. The token exists so the rule
+     is stated rather than merely absent. */
+  --radius: 0;
+
+  /* Press feedback. Every control answers on pointer-DOWN, not on release —
+     waiting for the click to show anything reads as a dead interface. Held as
+     a variable so reduced motion can neutralise the movement while leaving the
+     colour response intact: quieter feedback, not absent feedback. */
+  --press-scale: 0.97;
+  --press-ms: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+  }
+}
+
+/* --- accessibility preferences beyond reduced motion ---------------------
+   Two signals this page previously ignored. */
+
+/* Translucency is a material, not a decoration — but it is also a legibility
+   cost some people cannot afford. Make the HUD a solid surface rather than a
+   blurred one. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --hud-bg: var(--bg);
+    --hud-blur: none;
+  }
+}
+
+/* Lifts the two dimmest greys and the hairlines for anyone who asks for more
+   contrast. --muted-2 sits at 2.98:1 by design; this is the escape hatch for
+   people who need it above 4.5:1 without altering the specified palette for
+   everyone else. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #a2a7bb;
+    --muted-2: #8d92a6;
+    --line-dim: #5e6274;
+    --hairline: rgba(233, 233, 237, 0.32);
+    --hairline-strong: rgba(233, 233, 237, 0.42);
+    --hairline-soft: rgba(233, 233, 237, 0.26);
+  }
+}

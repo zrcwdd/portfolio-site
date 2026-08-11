@@ -1,0 +1,76 @@
+---
+/**
+ * Footer.
+ *
+ * One addition to the prototype: a link back to mywafito.com. This page is a
+ * route on a running site, and a footer with no way back to it is a dead end.
+ * Deliberately just the hostname — no new marketing copy invented.
+ */
+import { asset } from '../lib/paths';
+import { meta } from '../config';
+---
+
+<footer class="foot">
+  <div class="foot__inner">
+    <span class="foot__brand">
+      <img src={asset('img/wafito-mark.png')} alt="" width="15" height="15" />
+      WafiTo · Digital solutions · Salalah, Oman
+    </span>
+
+    <span class="foot__links">
+      {/* NOT base-prefixed: this points at the parent site's root. */}
+      <a href={meta.home}>mywafito.com</a>
+      <a href={`mailto:${meta.email}`}>{meta.email}</a>
+      <a href="https://try.ka.nz/ai/ibrahimismail" target="_blank" rel="noopener">Founder profile</a>
+      <span>English · العربية</span>
+    </span>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .foot__inner {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 30px var(--pad-inline) 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 22px;
+    flex-wrap: wrap;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  .foot__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .foot__brand img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+  }
+
+  .foot__links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .foot__links a {
+    color: var(--fg-4);
+  }
+
+  .foot__links a:hover {
+    color: var(--accent-hi);
+  }
+</style>

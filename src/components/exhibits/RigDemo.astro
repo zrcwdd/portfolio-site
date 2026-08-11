@@ -1,0 +1,372 @@
+---
+/**
+ * Meridian Trading — the fictional client site inside Exhibit 02.
+ *
+ * Industrial supply, Oman. Its entire responsive behaviour is CONTAINER
+ * queries: the frame around it changes width, this reflows for real. There is
+ * not one media query in this file, and there must never be one — the viewport
+ * does not move while the rig travels, so a media query would do nothing at all
+ * and the exhibit would be a lie.
+ *
+ * Two breakpoints, both read from the frame's own width:
+ *   <= 1023px  three cards become two
+ *   <=  719px  burger nav, single-column hero, art hidden, 2-up stat band,
+ *              stacked call to action
+ */
+
+const cards = [
+  { t: 'Sourcing', b: 'Verified suppliers across six countries, paperwork closed before the goods move.' },
+  { t: 'Freight', b: 'Sea, air and road, consolidated so a site receives one delivery rather than nine.' },
+  { t: 'Site delivery', b: 'Scheduled to your build programme — material in a yard is money standing still.' },
+];
+
+const band = [
+  { n: 24, label: 'Years trading' },
+  { n: 6, label: 'Countries served' },
+  { n: 1400, label: 'Shipments a year' },
+  { n: 98, suffix: '%', label: 'On schedule' },
+];
+---
+
+<div class="q-root" data-rig-port>
+  <div class="q-bar">
+    <span class="q-brand">
+      <span class="q-mark"></span>
+      Meridian Trading
+    </span>
+
+    <span class="q-nav">
+      <span>Services</span><span>Network</span><span>About</span>
+      <span class="q-navcta">Request a quote</span>
+    </span>
+
+    <span class="q-burger" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+  </div>
+
+  <div>
+    <div class="q-sec q-sec--hero">
+      <div class="q-hero">
+        <div>
+          <p class="q-kick">Industrial supply · Oman</p>
+          {/* Styled as a headline but deliberately NOT an <h1>: this is a demo
+              site nested inside the page, and a second h1 would put a fictional
+              company at the top of the real document's outline. The seam demo
+              uses a div for its headline for the same reason. */}
+          <div class="q-h1">Materials, moved on schedule.</div>
+          <p class="q-sub">
+            Twenty-four years supplying construction and energy projects across the Gulf — sourced,
+            shipped and delivered by one team.
+          </p>
+          <span class="q-btn">Request a quote</span>
+        </div>
+        <div class="q-art"></div>
+      </div>
+    </div>
+
+    <div class="q-sec q-sec--flush">
+      <p class="q-kick">What we handle</p>
+      <div class="q-cards">
+        {
+          cards.map((c) => (
+            <div class="q-card">
+              <div class="q-ct">{c.t}</div>
+              <div class="q-cb">{c.b}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="q-sec q-sec--dark">
+      <div class="q-band">
+        {
+          band.map((s) => (
+            <div>
+              <div class="q-num" data-count={s.n} data-suffix={s.suffix ?? ''}>0</div>
+              <div class="q-nlabel">{s.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="q-sec">
+      <div class="q-cta">
+        <div>
+          <div class="q-ctat">Tell us what your programme needs.</div>
+          <div class="q-ctab">A quotation within two working days.</div>
+        </div>
+        <span class="q-btn q-btn--nowrap">Request a quote</span>
+      </div>
+    </div>
+
+    <div class="q-foot">
+      <span>© Meridian Trading LLC · Muscat</span>
+      <span>Demonstration layout by WafiTo</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .q-root {
+    container-type: inline-size;
+    position: relative;
+    min-height: 240px;
+    overflow: hidden;
+    background: var(--demo-paper);
+    color: var(--demo-ink);
+    font-family: var(--f-body);
+  }
+
+  /* Absolutely positioned so the hero can run under it; the hero's own
+     padding-top is what keeps the copy clear. */
+  .q-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: clamp(11px, 1.5cqw, 19px) clamp(18px, 2.8cqw, 44px);
+    background: rgba(244, 242, 238, 0.95);
+    border-bottom: 1px solid var(--demo-rule);
+  }
+
+  .q-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(12px, 1.25cqw, 16px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .q-mark {
+    width: 13px;
+    height: 13px;
+    background: var(--demo-ink);
+    display: block;
+    flex: none;
+  }
+
+  .q-nav {
+    display: flex;
+    gap: clamp(14px, 1.9cqw, 28px);
+    align-items: center;
+    font-size: clamp(11px, 1cqw, 13px);
+    color: var(--demo-body);
+  }
+
+  .q-navcta {
+    border: 1px solid var(--demo-ink);
+    padding: 6px 14px;
+    color: var(--demo-ink);
+    font-weight: 500;
+  }
+
+  .q-burger {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .q-burger span {
+    width: 18px;
+    height: 1.5px;
+    background: var(--demo-ink);
+    display: block;
+  }
+
+  .q-sec {
+    padding: clamp(22px, 3.2cqw, 50px) clamp(18px, 2.8cqw, 44px);
+  }
+
+  .q-sec--hero {
+    padding-top: clamp(64px, 6.5cqw, 108px);
+  }
+
+  .q-sec--flush {
+    padding-top: 0;
+  }
+
+  .q-sec--dark {
+    background: var(--demo-ink);
+    color: var(--demo-paper);
+  }
+
+  .q-hero {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: clamp(20px, 2.8cqw, 44px);
+    align-items: center;
+  }
+
+  .q-h1 {
+    font-size: clamp(24px, 3.7cqw, 50px);
+    line-height: 1.02;
+    margin: 0 0 14px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .q-sub {
+    font-size: clamp(12px, 1.35cqw, 17px);
+    line-height: 1.6;
+    margin: 0 0 22px;
+    color: var(--demo-body);
+    max-width: 42ch;
+  }
+
+  .q-kick {
+    font-family: var(--f-mono);
+    font-size: clamp(9px, 0.85cqw, 11px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+    color: var(--demo-mono);
+  }
+
+  .q-btn {
+    display: inline-block;
+    background: var(--demo-ink);
+    color: var(--demo-paper);
+    font-size: clamp(11px, 1.05cqw, 14px);
+    font-weight: 500;
+    padding: 11px 22px;
+  }
+
+  .q-btn--nowrap {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* The second of the two specified gradients. */
+  .q-art {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: var(--demo-art);
+  }
+
+  .q-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px, 1.2cqw, 18px);
+  }
+
+  .q-card {
+    border: 1px solid var(--demo-rule);
+    padding: clamp(15px, 1.6cqw, 24px);
+    background: var(--demo-card);
+  }
+
+  .q-ct {
+    font-size: clamp(12px, 1.2cqw, 16px);
+    font-weight: 500;
+    margin-bottom: 7px;
+  }
+
+  .q-cb {
+    font-size: clamp(10px, 0.98cqw, 13px);
+    line-height: 1.6;
+    color: var(--demo-2);
+  }
+
+  .q-band {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(10px, 1.2cqw, 18px);
+  }
+
+  .q-num {
+    font-family: var(--f-display);
+    font-size: clamp(22px, 2.6cqw, 40px);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .q-nlabel {
+    font-family: var(--f-mono);
+    font-size: clamp(8.5px, 0.8cqw, 10.5px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a8a49b;
+    margin-top: 6px;
+  }
+
+  .q-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border: 1px solid var(--demo-rule);
+    padding: clamp(17px, 2cqw, 28px);
+    background: var(--demo-card);
+  }
+
+  .q-ctat {
+    font-size: clamp(13px, 1.35cqw, 19px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 5px;
+  }
+
+  .q-ctab {
+    font-size: clamp(10px, 0.98cqw, 13px);
+    color: var(--demo-2);
+  }
+
+  .q-foot {
+    padding: 16px clamp(18px, 2.8cqw, 44px) 40px;
+    border-top: 1px solid var(--demo-rule);
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-family: var(--f-mono);
+    font-size: clamp(8.5px, 0.8cqw, 10.5px);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--demo-mono);
+  }
+
+  /* --- the two breakpoints, both on the FRAME's width ------------------- */
+
+  @container (max-width: 1023px) {
+    .q-cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @container (max-width: 719px) {
+    .q-nav {
+      display: none;
+    }
+
+    .q-burger {
+      display: flex;
+    }
+
+    .q-hero,
+    .q-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .q-band {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .q-art {
+      display: none;
+    }
+
+    .q-cta {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

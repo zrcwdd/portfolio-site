@@ -1,0 +1,99 @@
+---
+/**
+ * A case-study image — or the reserved, empty box that stands in until one
+ * arrives.
+ *
+ * Both states occupy exactly the same geometry, so filling a slot causes no
+ * layout shift and no reflow of anything beneath it. That is the whole reason
+ * the empty state was built to the real box in the first place.
+ *
+ * With `img`, this emits AVIF -> WebP -> JPEG at four widths so a phone
+ * downloads a phone-sized file. Without it, the box states what belongs there,
+ * which is both an honest placeholder and a note to whoever supplies the file.
+ */
+import { asset } from '../lib/paths';
+
+interface Props {
+  ratio: '16/9' | '16/10' | '4/5';
+  alt: string;
+  maxWidth?: string;
+  /** Slug in public/img/work/, produced by tools/build-images.mjs. */
+  img?: string;
+  /** Roughly how wide this renders, so the browser can pick a width. */
+  sizes?: string;
+}
+
+const { ratio, alt, maxWidth, img, sizes = '(min-width: 900px) 740px, calc(100vw - 40px)' } =
+  Astro.props;
+
+const WIDTHS = [480, 740, 1000, 1480];
+const set = (ext: string) =>
+  WIDTHS.map((w) => `${asset(`img/work/${img}-${w}.${ext}`)} ${w}w`).join(', ');
+
+// Intrinsic attributes matching the slot's ratio: the browser reserves the box
+// before a single byte of image has arrived.
+const [rw, rh] = ratio.split('/').map(Number);
+const box = { w: 1600, h: Math.round((1600 * rh) / rw) };
+---
+
+{
+  img ? (
+    <picture class="slot slot--filled" style={{ aspectRatio: ratio, maxWidth }}>
+      <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+      <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+      <img
+        src={asset(`img/work/${img}-1000.jpg`)}
+        srcset={set('jpg')}
+        sizes={sizes}
+        alt={alt}
+        width={box.w}
+        height={box.h}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  ) : (
+    <div class="slot" style={{ aspectRatio: ratio, maxWidth }} data-slot>
+      <span class="slot__text">{alt}</span>
+    </div>
+  )
+}
+
+<style>
+  .slot {
+    width: 100%;
+    border: 1px solid var(--hairline);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+
+  /* A real screenshot needs no padding — the frame IS the hairline. */
+  .slot--filled {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .slot--filled img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* Sources are all ~16:9 and the boxes are set to match, so cover never
+       actually crops. It is here so a future source with a slightly different
+       ratio fills the frame rather than letterboxing inside it. */
+    object-fit: cover;
+  }
+
+  .slot__text {
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    line-height: 1.8;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    text-align: center;
+    max-width: 32ch;
+    text-wrap: balance;
+  }
+</style>

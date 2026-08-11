@@ -1,0 +1,326 @@
+---
+/**
+ * 2. Exhibit 01 — The seam (#seam)
+ *
+ * Two absolutely-positioned layers render the SAME container-queried demo site
+ * at the SAME width; the Arabic one is revealed by clip-path as you drag.
+ *
+ * Four things here were hard-won. Each is marked at its line below, but in
+ * summary:
+ *   1. scale() lives on the inner child, never on the clipped layer
+ *   2. both inners are pinned left with physical margins
+ *   3. .s-sub and .s-cards are height-equalised across the two layers
+ *   4. the widget reserves its height in CSS before script runs
+ */
+import SeamDemo from './SeamDemo.astro';
+import { seamEn, seamAr } from '../../data/seam';
+
+const notes = [
+  {
+    t: 'Mirrored, not flipped',
+    b: 'Logical properties throughout, so padding, borders and order invert with direction instead of being duplicated.',
+  },
+  {
+    t: 'Typeset in Arabic',
+    b: 'An Arabic face with its own line height and weight, not a Latin font asked to cope.',
+  },
+  {
+    t: 'Persuasion re-ordered',
+    b: "Where an Arabic reader's attention lands first decides what goes there. Shipped for Khutwa — engagement 02 below.",
+  },
+];
+---
+
+<section id="seam" class="section section--alt">
+  <div class="seam">
+    <div data-split class="split seam__head">
+      <div>
+        <div class="eyebrow seam__eyebrow">Exhibit 01 · The seam</div>
+        <div class="numeral">01</div>
+      </div>
+      <div>
+        <h2 data-rise class="h2 seam__h2">Arabic is not a translation.</h2>
+        <p data-rise class="lead">
+          One layout. One set of components. Two reading directions, each designed rather than
+          converted — direction, type, rhythm and the order of persuasion all move.
+          <span class="seam__cue">Drag the seam.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="seam__widget" data-seam>
+      {/* Under the seam: the Latin layer, always fully painted. */}
+      <div class="seam__layer" data-layer="en" dir="ltr" lang="en">
+        <SeamDemo copy={seamEn} font="var(--f-body)" />
+      </div>
+
+      {/* Over it: the Arabic layer, revealed right of the seam by clip-path.
+          inset() is physical, so this clips from the left edge regardless of
+          the layer's own direction. */}
+      <div class="seam__layer" data-layer="ar" dir="rtl" lang="ar">
+        <SeamDemo copy={seamAr} font="var(--f-arabic)" />
+      </div>
+
+      <div class="seam__bar" data-seam-bar aria-hidden="true"></div>
+
+      <button
+        class="seam__grip"
+        data-seam-grip
+        type="button"
+        role="slider"
+        aria-label="Reading direction seam"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="50">
+        {/* Drawn, not typed. The prototype uses the character U+27F7, which is
+            in none of the four families' subsets — it falls back to a system
+            font, so it renders at a different weight on every platform and can
+            come out as tofu on Android builds without a symbols font. This is
+            the primary affordance of the flagship exhibit; it should not be at
+            the mercy of font fallback. Same 1px hairline language as the rest
+            of the page. The accessible name comes from aria-label above. */}
+        <svg class="seam__glyph" width="22" height="8" viewBox="0 0 22 8" aria-hidden="true"
+          fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square">
+          <path d="M1 4h20M4 1.1 1.1 4 4 6.9M18 1.1 20.9 4 18 6.9" />
+        </svg>
+      </button>
+
+      <div class="seam__tag seam__tag--start">EN · LTR</div>
+      <div class="seam__tag seam__tag--end">AR · RTL</div>
+    </div>
+
+    <div class="seam__caption">
+      <span>Identical components · <span class="seam__pct" data-seam-read>seam 50%</span></span>
+      <span>Live layout — not two screenshots</span>
+    </div>
+
+    <div class="h-grid seam__notes">
+      {
+        notes.map((n) => (
+          <div data-rise class="seam__note">
+            <div class="seam__notet">{n.t}</div>
+            <p class="seam__noteb">{n.b}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .seam {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: var(--pad-block) var(--pad-inline) clamp(44px, 8vh, 88px);
+  }
+
+  .seam__head {
+    align-items: end;
+    margin-bottom: clamp(28px, 5vh, 52px);
+  }
+
+  .seam__eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .seam__h2 {
+    max-width: 22ch;
+    margin-bottom: 18px;
+  }
+
+  /* The one lifted word in the lead. */
+  .seam__cue {
+    color: var(--fg);
+  }
+
+  /* --- the widget --------------------------------------------------------
+     TRAP 4 — CLS. Script sets an exact pixel height once it has measured the
+     two layers, but until then the box must already occupy the right space.
+     These ratios are measured from the built demo at each range: above 1000px
+     the design is scaled uniformly, so the ratio really is constant there. */
+  .seam__widget {
+    position: relative;
+    overflow: hidden;
+    /* Not optional. aspect-ratio resolves in BOTH directions: once script sets
+       an explicit height, a box with `width: auto` will derive its width from
+       that height and collapse to ratio x height. Pinning the width means the
+       ratio can only ever compute the height, which is all it is here for. */
+    width: 100%;
+    border: 1px solid var(--hairline-strong);
+    background: var(--demo-paper);
+    cursor: ew-resize;
+    /* Vertical scrolling still belongs to the page; horizontal drag is ours. */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    aspect-ratio: var(--seam-ratio, 1000 / 553);
+  }
+
+  /* Measured, not guessed: each value is the demo's real height at the widget
+     width that viewport range produces. Script overwrites this with an exact
+     pixel height as soon as it has measured — these only have to hold the
+     space until then, and again if a font swap changes the measurement. */
+  @media (max-width: 1119px) {
+    .seam__widget { --seam-ratio: 1000 / 581; }
+  }
+
+  @media (max-width: 1023px) {
+    .seam__widget { --seam-ratio: 1000 / 592; }
+  }
+
+  @media (max-width: 899px) {
+    .seam__widget { --seam-ratio: 1000 / 625; }
+  }
+
+  @media (max-width: 779px) {
+    .seam__widget { --seam-ratio: 1000 / 676; }
+  }
+
+  /* Below roughly 710px of viewport the widget itself drops under the demo's
+     own 640px CONTAINER breakpoint, the site stacks to one column, and the box
+     becomes taller than it is wide. */
+  @media (max-width: 710px) {
+    .seam__widget { --seam-ratio: 1000 / 943; }
+  }
+
+  @media (max-width: 560px) {
+    .seam__widget { --seam-ratio: 1000 / 1200; }
+  }
+
+  @media (max-width: 430px) {
+    .seam__widget { --seam-ratio: 1000 / 1540; }
+  }
+
+  .seam__layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    /* So the drag reads through the demo site rather than being eaten by it. */
+    pointer-events: none;
+  }
+
+  /* TRAP 1 — the scale lives on the inner child (set by script), NEVER here.
+     clip-path resolves in this layer's own box, so scaling the layer would
+     scale the reveal edge with it and the seam would part company with the
+     grip at every zoom level.
+     TRAP 2 — script also pins the inner with margin-left:0; margin-right:auto.
+     Without it the RTL layer sits flush right in the wider wrap and then
+     scales away from its top-left origin, throwing the Arabic side out of
+     frame. Both are physical margins on purpose. */
+
+  .seam__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--a, #9184d9);
+    box-shadow: var(--glow-seam);
+    pointer-events: none;
+  }
+
+  .seam__grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--a, #9184d9);
+    background: var(--bg);
+    color: var(--a, #9184d9);
+    cursor: ew-resize;
+    display: grid;
+    place-items: center;
+    font-family: var(--f-mono);
+    font-size: 13px;
+    letter-spacing: 0;
+    padding: 0;
+    /* 46px is already the minimum comfortable touch target; do not shrink. */
+    transition: transform var(--press-ms) ease-out, background var(--press-ms) ease-out;
+  }
+
+  /* Answers the instant it is grabbed, and stays held for the whole drag —
+     the scale composes with the positioning translate rather than replacing
+     it, so the grip does not jump off the seam when pressed. */
+  .seam__grip:active {
+    transform: translate(-50%, -50%) scale(var(--press-scale, 0.97));
+    background: #14151f;
+  }
+
+  .seam__tag {
+    position: absolute;
+    top: 0;
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    background: var(--bg);
+    color: var(--fg-3);
+    padding: 5px 9px;
+    pointer-events: none;
+  }
+
+  .seam__tag--start {
+    left: 0;
+  }
+
+  .seam__tag--end {
+    right: 0;
+  }
+
+  .seam__caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    font-family: var(--f-mono);
+    font-size: var(--t-eyebrow);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .seam__pct {
+    color: var(--a, #9184d9);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seam__notes {
+    margin-top: clamp(34px, 6vh, 66px);
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+
+  .seam__note {
+    background: var(--bg-alt);
+    padding: 22px 24px 24px;
+  }
+
+  .seam__notet {
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--a, #9184d9);
+    margin-bottom: 11px;
+  }
+
+  .seam__noteb {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--fg-3);
+    margin: 0;
+  }
+</style>
+
+<script>
+  import { initSeam } from '../../scripts/seam';
+  import { deferInit } from '../../scripts/defer';
+
+  // Off the critical path: laying out both language layers is real work, and
+  // none of it needs to happen before the page paints.
+  deferInit(document.querySelector('[data-seam]'), initSeam);
+</script>

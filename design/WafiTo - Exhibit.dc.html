@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/nocturne-3f35aed4-abd9-4944-a5eb-1bd117f0b537/styles.css">
+<script src="./image-slot.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0b0c14; color: #e9e9ed; font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: #9184d9; text-decoration: none; }
+  a:hover { color: #c8c2ee; }
+  ::selection { background: rgba(145,132,217,0.34); }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary span:last-child { transition: transform 320ms cubic-bezier(.22,1,.36,1), color 320ms linear; }
+  details[open] summary span:last-child { transform: rotate(45deg); }
+  details[open] > *:not(summary) { animation: faq-in 420ms cubic-bezier(.22,1,.36,1) both; }
+  @keyframes faq-in { from { opacity: 0; transform: translate3d(0,-6px,0); } to { opacity: 1; transform: none; } }
+  @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+  [data-live] { animation: pulse-live 2.4s cubic-bezier(.45,0,.55,1) infinite; }
+  a[href^="#"] { transition: color 200ms cubic-bezier(.22,1,.36,1); }
+  /* Authored HERE, not inline: fit() clears style.transition to force an
+     instant re-assert, and an inline-only declaration would be destroyed by
+     that clear rather than restored. */
+  [data-rig-frame] { width: 390px; left: 50%; transform: translateX(-50%); transform-origin: top center; transition: width 900ms cubic-bezier(.65,.02,.25,1), transform 900ms cubic-bezier(.65,.02,.25,1); }
+  :focus-visible { outline: 1px solid #9184d9; outline-offset: 4px; }
+  input, textarea, button { font-family: inherit; }
+
+  /* the exhibit-02 rig: a real client site sized by container queries */
+  .q-root { container-type: inline-size; }
+  .q-nav { display: flex; gap: clamp(14px, 1.9cqw, 28px); align-items: center; }
+  .q-burger { display: none; flex-direction: column; gap: 4px; }
+  .q-sec { padding: clamp(22px, 3.2cqw, 50px) clamp(18px, 2.8cqw, 44px); }
+  .q-hero { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: clamp(20px, 2.8cqw, 44px); align-items: center; }
+  .q-h1 { font-size: clamp(24px, 3.7cqw, 50px); line-height: 1.02; margin: 0 0 14px; font-weight: 500; letter-spacing: -0.03em; }
+  .q-sub { font-size: clamp(12px, 1.35cqw, 17px); line-height: 1.6; margin: 0 0 22px; }
+  .q-kick { font-size: clamp(9px, 0.85cqw, 11px); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 12px; }
+  .q-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.2cqw, 18px); }
+  .q-band { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.2cqw, 18px); }
+  .q-ct { font-size: clamp(12px, 1.2cqw, 16px); font-weight: 500; margin-bottom: 7px; }
+  .q-cb { font-size: clamp(10px, 0.98cqw, 13px); line-height: 1.6; }
+  .q-art { display: block; }
+  .q-cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .q-flash { transition: box-shadow 460ms cubic-bezier(.22,.61,.36,1); }
+  @container (max-width: 1023px) { .q-cards { grid-template-columns: repeat(2, 1fr); } }
+  @container (max-width: 719px) {
+    .q-nav { display: none; }
+    .q-burger { display: flex; }
+    .q-hero, .q-cards { grid-template-columns: 1fr; }
+    .q-band { grid-template-columns: repeat(2, 1fr); }
+    .q-art { display: none; }
+    .q-cta { flex-direction: column; align-items: stretch; }
+  }
+
+  /* exhibit 01: the seam layout. Both layers are the SAME container-queried
+     design at the SAME width, so the two directions stay geometrically
+     identical and the demo reflows for real instead of being scaled down. */
+  .s-root { container-type: inline-size; display: flex; flex-direction: column; box-sizing: border-box; background: #f4f2ee; color: #16161a; }
+  .s-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: clamp(13px, 2cqw, 18px) clamp(16px, 3.8cqw, 34px); border-bottom: 1px solid #e0ddd5; }
+  .s-brand { display: flex; align-items: center; gap: 9px; font-size: clamp(13px, 1.8cqw, 16px); font-weight: 600; letter-spacing: -0.01em; }
+  .s-mark { width: clamp(12px, 1.7cqw, 15px); height: clamp(12px, 1.7cqw, 15px); background: #16161a; display: block; flex: none; }
+  .s-nav { display: flex; align-items: center; gap: clamp(14px, 2.7cqw, 24px); font-size: clamp(11px, 1.4cqw, 12.5px); color: #55534d; }
+  .s-navcta { border: 1px solid #16161a; padding: 7px 15px; color: #16161a; font-weight: 500; white-space: nowrap; }
+  .s-burger { display: none; flex-direction: column; gap: 4px; }
+  .s-hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(20px, 3.8cqw, 34px); align-items: start; padding: clamp(20px, 3.8cqw, 34px); }
+  .s-kick { font-family: 'IBM Plex Mono', monospace; font-size: clamp(9px, 1.15cqw, 10px); letter-spacing: 0.18em; text-transform: uppercase; color: #8a877e; margin-bottom: 14px; height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-h1 { font-size: clamp(26px, 4.7cqw, 42px); line-height: 1.0; font-weight: 600; letter-spacing: -0.035em; margin-bottom: 14px; max-width: 15ch; }
+  .s-sub { font-size: clamp(12.5px, 1.6cqw, 14px); line-height: 1.6; color: #55534d; max-width: 40ch; margin-bottom: 22px; }
+  .s-btn { display: inline-block; background: #16161a; color: #f4f2ee; font-size: clamp(11.5px, 1.45cqw, 13px); font-weight: 500; padding: 11px 22px; }
+  .s-art { aspect-ratio: 4/3; background: linear-gradient(148deg, #d9d4c6 0%, #b9b2a0 100%); }
+  .s-cards { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #e0ddd5; }
+  .s-card { padding: clamp(16px, 2.4cqw, 22px) clamp(16px, 3.8cqw, 34px); border-inline-end: 1px solid #e0ddd5; }
+  .s-card:last-child { border-inline-end: 0; }
+  .s-ct { font-size: clamp(12.5px, 1.6cqw, 14px); font-weight: 600; margin-bottom: 6px; }
+  .s-cb { font-size: clamp(11.5px, 1.4cqw, 12.5px); line-height: 1.55; color: #6b6961; }
+  @container (max-width: 640px) {
+    .s-nav { display: none; }
+    .s-burger { display: flex; }
+    .s-hero { grid-template-columns: 1fr; }
+    .s-art { display: none; }
+    .s-cards { grid-template-columns: 1fr; }
+    .s-card { border-inline-end: 0; border-bottom: 1px solid #e0ddd5; }
+    .s-card:last-child { border-bottom: 0; }
+  }
+
+  /* Hairline grids without the container-background trick: an unfilled cell
+     would otherwise paint the divider colour and read as a hole. Borders live
+     on the items, so cells that do not exist cannot show through. */
+  .h-grid { display: grid; gap: 0; border-top: 1px solid rgba(233,233,237,0.14); }
+  .h-grid > * { border-bottom: 1px solid rgba(233,233,237,0.14); border-inline-start: 1px solid rgba(233,233,237,0.14); margin-inline-start: -1px; }
+  @media (max-width: 820px) { [data-hud-labels] { display: none !important; } }
+  @media (max-width: 900px) { [data-rec] { grid-template-columns: 1fr !important; } [data-split] { grid-template-columns: 1fr !important; }
+    /* single column: a sticky column has nothing beside it to hold, so it just
+       floats over the list below it and over the next section */
+    [data-stick] { position: static !important; top: auto !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-rise], [data-wipe] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+    [data-live] { animation: none !important; }
+    * { transition-duration: 1ms !important; }
+  }
+</style>
+</helmet>
+
+<div ref="{{ rootRef }}">
+
+<div ref="{{ lensRef }}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 500ms linear; background-image: linear-gradient(to right, var(--a, #9184d9) 1px, transparent 1px), linear-gradient(to bottom, var(--a, #9184d9) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(260px 260px at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,0.5), transparent 72%), radial-gradient(210px 210px at var(--mx2, 50%) var(--my2, 50%), rgba(0,0,0,0.42), transparent 72%); -webkit-mask-image: radial-gradient(260px 260px at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,0.5), transparent 72%), radial-gradient(210px 210px at var(--mx2, 50%) var(--my2, 50%), rgba(0,0,0,0.42), transparent 72%);"></div>
+
+<div style="position: relative; z-index: 1; padding-bottom: 38px;">
+
+<main>
+
+<section id="top" style="min-height: 100vh; min-height: 100svh; display: grid; align-content: center; max-width: 1240px; margin: 0 auto; padding: clamp(90px, 14vh, 150px) clamp(20px, 5vw, 64px) clamp(40px, 8vh, 80px); box-sizing: border-box;">
+  <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; margin-bottom: clamp(30px, 6vh, 60px);">
+    <img src="uploads/logo-1786034197449.png" alt="WafiTo" width="17" height="17" style="display: block; width: 17px; height: 17px; object-fit: contain;">
+    <span style="color: #b2b6ca;">WafiTo</span>
+    <span style="width: 40px; height: 1px; background: rgba(233,233,237,0.2); display: block;"></span>
+    <span>Exhibit hall</span>
+    <span style="color: #3f424d;">/</span>
+    <span>Salalah, Oman</span>
+    <span style="color: #3f424d;">/</span>
+    <span>EN · AR</span>
+  </div>
+
+  <h1 style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(46px, 11.5vw, 168px); line-height: 0.86; letter-spacing: -0.045em; margin: 0 0 clamp(28px, 5vh, 54px);">
+    <span data-wipe style="display: block;">Solutions built</span>
+    <span data-wipe style="display: block;">to fit</span>
+    <span data-wipe style="display: block; font-weight: 600; color: var(--a, #9184d9);">your needs.</span>
+  </h1>
+
+  <div data-split style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); gap: clamp(24px, 5vw, 70px); align-items: end;">
+    <div data-rise style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #75798c; display: grid; gap: 9px;">
+      <div style="display: flex; align-items: center; gap: 9px;">
+        <span ref="{{ dotRef }}" data-live style="width: 6px; height: 6px; background: oklch(0.74 0.13 158); display: block;"></span>
+        <span style="color: oklch(0.78 0.11 158);">Salalah</span>
+        <span ref="{{ clockRef }}" style="color: #cfd3e5; font-variant-numeric: tabular-nums; letter-spacing: 0.08em;">—:—:—</span>
+      </div>
+      <div>Open for work</div>
+    </div>
+  </div>
+
+  <div style="margin-top: clamp(44px, 9vh, 96px); border-top: 1px solid rgba(233,233,237,0.14); padding-top: 16px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c;">
+    <a href="#seam" style="color: #b2b6ca;">↓ Exhibit 01 — Arabic is not a translation</a>
+    <span data-hud-labels>Three exhibits · four engagements · one person answering</span>
+  </div>
+</section>
+
+<section id="seam" style="border-top: 1px solid rgba(233,233,237,0.14); background: #101220;">
+  <div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 9vh, 104px) clamp(20px, 5vw, 64px) clamp(44px, 8vh, 88px);">
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end; margin-bottom: clamp(28px, 5vh, 52px);">
+      <div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 18px;">Exhibit 01 · The seam</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(64px, 9vw, 132px); line-height: 0.82; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1px rgba(145,132,217,0.5);">01</div>
+      </div>
+      <div>
+        <h2 data-rise style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 300; font-size: clamp(30px, 4.6vw, 62px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 18px; max-width: 22ch;">Arabic is not a translation.</h2>
+        <p data-rise style="font-size: clamp(14.5px, 1.35vw, 17px); line-height: 1.65; color: #b2b6ca; margin: 0; max-width: 58ch; text-wrap: pretty;">One layout. One set of components. Two reading directions, each designed rather than converted — direction, type, rhythm and the order of persuasion all move. <span style="color: #e9e9ed;">Drag the seam.</span></p>
+      </div>
+    </div>
+
+    <div ref="{{ seamRef }}" onPointerDown="{{ seamDown }}" style="position: relative; overflow: hidden; border: 1px solid rgba(233,233,237,0.16); background: #f4f2ee; cursor: ew-resize; touch-action: pan-y; user-select: none;">
+      <sc-for list="{{ seamLayers }}" as="L" hint-placeholder-count="2">
+      <div data-layer="{{ L.id }}" dir="{{ L.dir }}" style="{{ L.pos }}">
+        <div class="s-root" style="font-family: {{ L.font }};">
+          <div class="s-top">
+            <span class="s-brand"><span class="s-mark"></span>{{ L.t.brand }}</span>
+            <span class="s-nav">
+              <sc-for list="{{ L.t.nav }}" as="n" hint-placeholder-count="3"><span>{{ n }}</span></sc-for>
+              <span class="s-navcta">{{ L.t.cta }}</span>
+            </span>
+            <span class="s-burger" aria-hidden="true">
+              <span style="width: 18px; height: 1.5px; background: #16161a; display: block;"></span>
+              <span style="width: 18px; height: 1.5px; background: #16161a; display: block;"></span>
+              <span style="width: 18px; height: 1.5px; background: #16161a; display: block;"></span>
+            </span>
+          </div>
+          <div class="s-hero">
+            <div>
+              <div class="s-kick">{{ L.t.kick }}</div>
+              <div class="s-h1">{{ L.t.head }}</div>
+              <div class="s-sub">{{ L.t.sub }}</div>
+              <span class="s-btn">{{ L.t.cta }}</span>
+            </div>
+            <div class="s-art"></div>
+          </div>
+          <div class="s-cards">
+            <div class="s-card"><div class="s-ct">{{ L.t.c1 }}</div><div class="s-cb">{{ L.t.c1b }}</div></div>
+            <div class="s-card"><div class="s-ct">{{ L.t.c2 }}</div><div class="s-cb">{{ L.t.c2b }}</div></div>
+            <div class="s-card"><div class="s-ct">{{ L.t.c3 }}</div><div class="s-cb">{{ L.t.c3b }}</div></div>
+          </div>
+        </div>
+      </div>
+      </sc-for>
+
+      <div ref="{{ seamBarRef }}" aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--a, #9184d9); box-shadow: 0 0 22px rgba(145,132,217,0.7); pointer-events: none;"></div>
+      <button type="button" ref="{{ seamGripRef }}" onKeyDown="{{ seamKey }}" role="slider" aria-label="Reading direction seam" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border: 1px solid var(--a, #9184d9); background: #0b0c14; color: var(--a, #9184d9); cursor: ew-resize; display: grid; place-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0; padding: 0;">⟷</button>
+      <div style="position: absolute; top: 0; left: 0; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; background: #0b0c14; color: #b2b6ca; padding: 5px 9px; pointer-events: none;">EN · LTR</div>
+      <div style="position: absolute; top: 0; right: 0; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; background: #0b0c14; color: #b2b6ca; padding: 5px 9px; pointer-events: none;">AR · RTL</div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #75798c;">
+      <span>Identical components · <span ref="{{ seamReadRef }}" style="color: var(--a, #9184d9); font-variant-numeric: tabular-nums;">seam 50%</span></span>
+      <span>Live layout — not two screenshots</span>
+    </div>
+
+    <div class="h-grid" style="margin-top: clamp(34px, 6vh, 66px); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+      <div data-rise style="background: #101220; padding: 22px 24px 24px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 11px;">Mirrored, not flipped</div>
+        <p style="font-size: 14px; line-height: 1.65; color: #b2b6ca; margin: 0;">Logical properties throughout, so padding, borders and order invert with direction instead of being duplicated.</p>
+      </div>
+      <div data-rise style="background: #101220; padding: 22px 24px 24px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 11px;">Typeset in Arabic</div>
+        <p style="font-size: 14px; line-height: 1.65; color: #b2b6ca; margin: 0;">An Arabic face with its own line height and weight, not a Latin font asked to cope.</p>
+      </div>
+      <div data-rise style="background: #101220; padding: 22px 24px 24px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 11px;">Persuasion re-ordered</div>
+        <p style="font-size: 14px; line-height: 1.65; color: #b2b6ca; margin: 0;">Where an Arabic reader's attention lands first decides what goes there. Shipped for Khutwa — engagement 02 below.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="border-top: 1px solid rgba(233,233,237,0.14);">
+  <div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 9vh, 104px) clamp(20px, 5vw, 64px) clamp(20px, 4vh, 40px);">
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end;">
+      <div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 18px;">Exhibit 02 · The rig</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(64px, 9vw, 132px); line-height: 0.82; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1px rgba(145,132,217,0.5);">02</div>
+      </div>
+      <div>
+        <h2 data-rise style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 300; font-size: clamp(30px, 4.6vw, 62px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 18px; max-width: 24ch;">Everyone says responsive. Watch one happen.</h2>
+        <p data-rise style="font-size: clamp(14.5px, 1.35vw, 17px); line-height: 1.65; color: #b2b6ca; margin: 0 0 12px; max-width: 62ch; text-wrap: pretty;">Below is a working website in a measuring rig — live HTML, live grid, live container queries. Press the two buttons and its viewport travels between 390px and desktop while the page inside re-thinks itself: navigation, columns, type scale, spacing. Nothing is hidden; the layout is reconsidered.</p>
+        <p data-rise style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #75798c; margin: 0;">Press mobile or desktop · demonstration layout, fictional company</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="morph" ref="{{ mSecRef }}" aria-label="Responsive demonstration" style="position: relative;">
+  <div style="box-sizing: border-box; display: grid; grid-template-rows: auto clamp(320px, 58vh, 520px) auto; gap: clamp(14px, 2.4vh, 26px); padding: clamp(16px, 3vh, 30px) clamp(20px, 5vw, 64px) clamp(52px, 8vh, 92px); max-width: 1240px; margin: 0 auto;">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <div style="display: flex; gap: 1px; background: rgba(233,233,237,0.16); flex: none;">
+        <button type="button" ref="{{ b1Ref }}" onClick="{{ goPhone }}" aria-pressed="true" style="cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; padding: 12px 22px; background: #0b0c14; border: 0; color: #75798c; transition: color 260ms cubic-bezier(.4,0,.2,1), background 260ms cubic-bezier(.4,0,.2,1);">Mobile</button>
+        <button type="button" ref="{{ b2Ref }}" onClick="{{ goDesktop }}" aria-pressed="false" style="cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; padding: 12px 22px; background: #0b0c14; border: 0; color: #75798c; transition: color 260ms cubic-bezier(.4,0,.2,1), background 260ms cubic-bezier(.4,0,.2,1);">Desktop</button>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span ref="{{ readRef }}" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 300; font-size: clamp(30px, 4.4vw, 58px); line-height: 0.9; letter-spacing: -0.04em; color: var(--a, #9184d9); font-variant-numeric: tabular-nums;">390</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c;">px wide</span>
+        <span ref="{{ panRef }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--a, #9184d9); display: none;">· scroll to pan</span>
+      </div>
+    </div>
+
+    <div ref="{{ mStageRef }}" style="position: relative; min-height: 0; overflow: hidden;">
+      <div ref="{{ mFrameRef }}" data-rig-frame style="position: absolute; top: 0; box-sizing: border-box; box-shadow: 0 0 0 1px rgba(233,233,237,0.2), 0 40px 90px rgba(0,0,0,0.65); will-change: width, transform;">
+        <div style="height: 22px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; background: #0b0c14; font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #595d6c;">
+          <span ref="{{ mChromeRef }}">Phone</span>
+          <span>meridian-trading.om</span>
+        </div>
+        <div ref="{{ mPortRef }}" class="q-root" style="position: relative; min-height: 240px; overflow: hidden; background: #f4f2ee; color: #16161a; font-family: 'Inter', system-ui, sans-serif;" data-om-validate="skip">
+          <div style="position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: clamp(11px, 1.5cqw, 19px) clamp(18px, 2.8cqw, 44px); background: rgba(244,242,238,0.95); border-bottom: 1px solid #e0ddd5;">
+            <span style="display: flex; align-items: center; gap: 8px; font-size: clamp(12px, 1.25cqw, 16px); font-weight: 600; letter-spacing: -0.01em;">
+              <span style="width: 13px; height: 13px; background: #16161a; display: block;"></span>
+              Meridian Trading
+            </span>
+            <span class="q-nav" ref="{{ mNavRef }}" style="font-size: clamp(11px, 1cqw, 13px); color: #55534d;">
+              <span>Services</span><span>Network</span><span>About</span>
+              <span style="border: 1px solid #16161a; padding: 6px 14px; color: #16161a; font-weight: 500;">Request a quote</span>
+            </span>
+            <span class="q-burger" aria-hidden="true">
+              <span style="width: 18px; height: 1.5px; background: #16161a; display: block;"></span>
+              <span style="width: 18px; height: 1.5px; background: #16161a; display: block;"></span>
+              <span style="width: 18px; height: 1.5px; background: #16161a; display: block;"></span>
+            </span>
+          </div>
+          <div>
+            <div class="q-sec" style="padding-top: clamp(64px, 6.5cqw, 108px);">
+              <div class="q-hero">
+                <div>
+                  <p class="q-kick" style="color: #8a877e; font-family: 'IBM Plex Mono', monospace;">Industrial supply · Oman</p>
+                  <h1 class="q-h1">Materials, moved on schedule.</h1>
+                  <p class="q-sub" style="color: #55534d; max-width: 42ch;">Twenty-four years supplying construction and energy projects across the Gulf — sourced, shipped and delivered by one team.</p>
+                  <span style="display: inline-block; background: #16161a; color: #f4f2ee; font-size: clamp(11px, 1.05cqw, 14px); font-weight: 500; padding: 11px 22px;">Request a quote</span>
+                </div>
+                <div class="q-art" style="aspect-ratio: 4/3; background: linear-gradient(148deg, #d9d4c6 0%, #b9b2a0 100%);"></div>
+              </div>
+            </div>
+            <div class="q-sec" style="padding-top: 0;">
+              <p class="q-kick" style="color: #8a877e; font-family: 'IBM Plex Mono', monospace;">What we handle</p>
+              <div class="q-cards" ref="{{ mCardsRef }}">
+                <div class="q-flash" style="border: 1px solid #e0ddd5; padding: clamp(15px, 1.6cqw, 24px); background: #fffefb;">
+                  <div class="q-ct">Sourcing</div><div class="q-cb" style="color: #6b6961;">Verified suppliers across six countries, paperwork closed before the goods move.</div>
+                </div>
+                <div class="q-flash" style="border: 1px solid #e0ddd5; padding: clamp(15px, 1.6cqw, 24px); background: #fffefb;">
+                  <div class="q-ct">Freight</div><div class="q-cb" style="color: #6b6961;">Sea, air and road, consolidated so a site receives one delivery rather than nine.</div>
+                </div>
+                <div class="q-flash" style="border: 1px solid #e0ddd5; padding: clamp(15px, 1.6cqw, 24px); background: #fffefb;">
+                  <div class="q-ct">Site delivery</div><div class="q-cb" style="color: #6b6961;">Scheduled to your build programme — material in a yard is money standing still.</div>
+                </div>
+              </div>
+            </div>
+            <div class="q-sec" style="background: #16161a; color: #f4f2ee;">
+              <div class="q-band">
+                <div><div data-count="24" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(22px, 2.6cqw, 40px); font-weight: 300; letter-spacing: -0.03em;">0</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: clamp(8.5px, 0.8cqw, 10.5px); letter-spacing: 0.14em; text-transform: uppercase; color: #a8a49b; margin-top: 6px;">Years trading</div></div>
+                <div><div data-count="6" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(22px, 2.6cqw, 40px); font-weight: 300; letter-spacing: -0.03em;">0</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: clamp(8.5px, 0.8cqw, 10.5px); letter-spacing: 0.14em; text-transform: uppercase; color: #a8a49b; margin-top: 6px;">Countries served</div></div>
+                <div><div data-count="1400" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(22px, 2.6cqw, 40px); font-weight: 300; letter-spacing: -0.03em;">0</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: clamp(8.5px, 0.8cqw, 10.5px); letter-spacing: 0.14em; text-transform: uppercase; color: #a8a49b; margin-top: 6px;">Shipments a year</div></div>
+                <div><div data-count="98" data-suffix="%" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(22px, 2.6cqw, 40px); font-weight: 300; letter-spacing: -0.03em;">0</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: clamp(8.5px, 0.8cqw, 10.5px); letter-spacing: 0.14em; text-transform: uppercase; color: #a8a49b; margin-top: 6px;">On schedule</div></div>
+              </div>
+            </div>
+            <div class="q-sec">
+              <div class="q-cta" style="border: 1px solid #e0ddd5; padding: clamp(17px, 2cqw, 28px); background: #fffefb;">
+                <div>
+                  <div style="font-size: clamp(13px, 1.35cqw, 19px); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 5px;">Tell us what your programme needs.</div>
+                  <div style="font-size: clamp(10px, 0.98cqw, 13px); color: #6b6961;">A quotation within two working days.</div>
+                </div>
+                <span style="display: inline-block; text-align: center; background: #16161a; color: #f4f2ee; font-size: clamp(11px, 1.05cqw, 14px); font-weight: 500; padding: 11px 22px; white-space: nowrap;">Request a quote</span>
+              </div>
+            </div>
+            <div style="padding: 16px clamp(18px, 2.8cqw, 44px) 40px; border-top: 1px solid #e0ddd5; display: flex; justify-content: space-between; gap: 14px; font-family: 'IBM Plex Mono', monospace; font-size: clamp(8.5px, 0.8cqw, 10.5px); letter-spacing: 0.12em; text-transform: uppercase; color: #8a877e;">
+              <span>© Meridian Trading LLC · Muscat</span>
+              <span>Demonstration layout by WafiTo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px clamp(24px, 4vw, 56px); align-items: end;">
+      <div style="display: grid; gap: 9px;">
+        <div style="position: relative; height: 1px; background: rgba(233,233,237,0.18);">
+          <div ref="{{ railRef }}" style="position: absolute; left: 0; top: 0; height: 1px; width: 0%; background: var(--a, #9184d9);"></div>
+          <span ref="{{ tick1Ref }}" style="position: absolute; top: -4px; left: 40%; width: 1px; height: 9px; background: #595d6c; display: block;"></span>
+          <span ref="{{ headRef }}" style="position: absolute; top: -5px; left: 0%; width: 2px; height: 11px; background: var(--a, #9184d9); display: block;"></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #595d6c;">
+          <span ref="{{ l1Ref }}">390 · mobile</span>
+          <span ref="{{ l2Ref }}">desktop</span>
+        </div>
+      </div>
+      <p ref="{{ noteRef }}" style="font-size: clamp(13px, 1.2vw, 15px); line-height: 1.55; color: #b2b6ca; margin: 0; max-width: 66ch; min-height: 3.2em; transition: opacity 240ms cubic-bezier(.4,0,.2,1);">One column. Navigation is a menu button, the hero image is gone, the type has stepped down — nothing is hidden, the layout is re-thought.</p>
+    </div>
+  </div>
+</section>
+
+<section id="stack" style="border-top: 1px solid rgba(233,233,237,0.14); background: #101220;">
+  <div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 9vh, 104px) clamp(20px, 5vw, 64px) clamp(52px, 9vh, 104px);">
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start;">
+      <div data-stick style="position: sticky; top: clamp(24px, 6vh, 60px);">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 18px;">Exhibit 03 · The invisible half</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(64px, 9vw, 132px); line-height: 0.82; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1px rgba(145,132,217,0.5); margin-bottom: 22px;">03</div>
+        <h2 data-rise style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 300; font-size: clamp(28px, 3.4vw, 44px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 16px; max-width: 18ch;">The half nobody shows you.</h2>
+        <p data-rise style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0; max-width: 42ch;">A design is a picture until the wire underneath it works. This is the path we configure as part of delivery — not sold back to you later as discoveries. Scroll and follow the packet.</p>
+      </div>
+      <ol ref="{{ wireRef }}" style="list-style: none; margin: 0; padding: 0; position: relative;">
+        <div style="position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: rgba(233,233,237,0.16);"></div>
+        <div ref="{{ wireFillRef }}" style="position: absolute; left: 7px; top: 10px; width: 1px; height: 0%; background: var(--a, #9184d9); box-shadow: 0 0 14px rgba(145,132,217,0.8);"></div>
+        <li data-node style="position: relative; padding: 0 0 clamp(26px, 4vh, 44px) 38px;">
+          <span data-dot style="position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border: 1px solid #3f424d; background: #101220; display: block; transition: border-color 300ms linear, background 300ms linear;"></span>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; margin-bottom: 8px;">01 · Domain</div>
+          <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(19px, 2vw, 25px); font-weight: 400; letter-spacing: -0.025em; margin-bottom: 7px;">Registered in your name</div>
+          <p style="font-size: 14px; line-height: 1.6; color: #9397ab; margin: 0; max-width: 52ch;">Yours, not held hostage in an agency account. Transfer lock, renewal and registrar contacts set up correctly the first time.</p>
+        </li>
+        <li data-node style="position: relative; padding: 0 0 clamp(26px, 4vh, 44px) 38px;">
+          <span data-dot style="position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border: 1px solid #3f424d; background: #101220; display: block; transition: border-color 300ms linear, background 300ms linear;"></span>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; margin-bottom: 8px;">02 · DNS</div>
+          <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(19px, 2vw, 25px); font-weight: 400; letter-spacing: -0.025em; margin-bottom: 7px;">Records that resolve everywhere</div>
+          <p style="font-size: 14px; line-height: 1.6; color: #9397ab; margin: 0; max-width: 52ch;">A, CNAME, MX, SPF, DKIM and DMARC. The reason your invoices land in inboxes instead of spam folders.</p>
+        </li>
+        <li data-node style="position: relative; padding: 0 0 clamp(26px, 4vh, 44px) 38px;">
+          <span data-dot style="position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border: 1px solid #3f424d; background: #101220; display: block; transition: border-color 300ms linear, background 300ms linear;"></span>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; margin-bottom: 8px;">03 · SSL</div>
+          <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(19px, 2vw, 25px); font-weight: 400; letter-spacing: -0.025em; margin-bottom: 7px;">Issued, forced, auto-renewing</div>
+          <p style="font-size: 14px; line-height: 1.6; color: #9397ab; margin: 0; max-width: 52ch;">No browser warning has ever won a client. HTTPS everywhere, HTTP redirected, renewal automated so it cannot lapse quietly.</p>
+        </li>
+        <li data-node style="position: relative; padding: 0 0 clamp(26px, 4vh, 44px) 38px;">
+          <span data-dot style="position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border: 1px solid #3f424d; background: #101220; display: block; transition: border-color 300ms linear, background 300ms linear;"></span>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; margin-bottom: 8px;">04 · Business email</div>
+          <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(19px, 2vw, 25px); font-weight: 400; letter-spacing: -0.025em; margin-bottom: 7px;">you@yourcompany</div>
+          <p style="font-size: 14px; line-height: 1.6; color: #9397ab; margin: 0; max-width: 52ch;">Mailboxes, aliases and signatures connected to the domain. A gmail address on a tender document costs more than it saves.</p>
+        </li>
+        <li data-node style="position: relative; padding: 0 0 clamp(26px, 4vh, 44px) 38px;">
+          <span data-dot style="position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border: 1px solid #3f424d; background: #101220; display: block; transition: border-color 300ms linear, background 300ms linear;"></span>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; margin-bottom: 8px;">05 · Edge &amp; performance</div>
+          <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(19px, 2vw, 25px); font-weight: 400; letter-spacing: -0.025em; margin-bottom: 7px;">Fast on a phone, on a real network</div>
+          <p style="font-size: 14px; line-height: 1.6; color: #9397ab; margin: 0; max-width: 52ch;">Cloudflare, caching, compression, image discipline. Performance is a build decision, not a plugin bought afterwards.</p>
+        </li>
+        <li data-node style="position: relative; padding: 0 0 6px 38px;">
+          <span data-dot style="position: absolute; left: 0; top: 5px; width: 15px; height: 15px; border: 1px solid #3f424d; background: #101220; display: block; transition: border-color 300ms linear, background 300ms linear;"></span>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; margin-bottom: 8px;">06 · Hosting &amp; care</div>
+          <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(19px, 2vw, 25px); font-weight: 400; letter-spacing: -0.025em; margin-bottom: 7px;">Deployed by us, watched after</div>
+          <p style="font-size: 14px; line-height: 1.6; color: #9397ab; margin: 0; max-width: 52ch;">Production deployment, backups, and the same person available after launch. You are not sent a folder of files and a good-luck message.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="work" style="border-top: 1px solid rgba(233,233,237,0.14);">
+  <div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 9vh, 104px) clamp(20px, 5vw, 64px) clamp(20px, 4vh, 36px);">
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9);">The record</div>
+      <div>
+        <h2 data-rise style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 300; font-size: clamp(30px, 4.6vw, 62px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 16px;">Four engagements. No inflation.</h2>
+        <p data-rise style="font-size: clamp(14.5px, 1.35vw, 17px); line-height: 1.65; color: #b2b6ca; margin: 0; max-width: 58ch; text-wrap: pretty;">Where a figure is not yet confirmed it appears as a dash rather than an estimate. That rule is the reason to trust anything else on this page.</p>
+      </div>
+    </div>
+  </div>
+
+  <article data-rec style="max-width: 1240px; margin: 0 auto; padding: clamp(34px, 6vh, 60px) clamp(20px, 5vw, 64px); border-top: 1px solid rgba(233,233,237,0.14); display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start;">
+    <div>
+      <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(72px, 11vw, 168px); line-height: 0.8; letter-spacing: -0.055em; color: transparent; -webkit-text-stroke: 1px rgba(233,233,237,0.3); margin-bottom: 20px;">01</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 14px;">Client engagement</div>
+      <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 1fr); font-family: 'IBM Plex Mono', monospace; font-size: 11px; border-top: 1px solid rgba(233,233,237,0.14);">
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Industry</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Construction &amp; trading</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Platform</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">WordPress</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Pages</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">8</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Breakpoints</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">3 designed</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Duration</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #595d6c;">—</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Infra</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Configured by us</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Status</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Production · maintained</dd>
+      </dl>
+    </div>
+    <div>
+      <h3 style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 400; font-size: clamp(28px, 4vw, 54px); line-height: 0.98; letter-spacing: -0.04em; margin: 0 0 10px;">Rain Breezes</h3>
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #75798c; margin: 0 0 26px;">Construction · logistics · freight forwarding · industrial trading</p>
+      <div data-wipe style="margin-bottom: 26px;">
+        <image-slot id="wafito-x-rain" shape="rect" style="width: 100%; aspect-ratio: 16/9; display: block;" placeholder="Rain Breezes — desktop home page"></image-slot>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 1px;">
+          <image-slot id="wafito-x-rain-m" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="Mobile, 390px"></image-slot>
+          <image-slot id="wafito-x-rain-d" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="A detail you are proud of"></image-slot>
+        </div>
+      </div>
+      <div data-split style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px);">
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">Situation</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">An established operating business with no modern online presence. Sharing the company online cost them credibility rather than earning it — a real commercial problem for a firm bidding on industrial work.</p>
+        </div>
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">What we did</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">Designed and built a responsive corporate site, then took ownership of everything around it: hosting, DNS, SSL, business email, performance, SEO foundations and the production deployment. Layouts designed at three breakpoints, not inherited from a theme.</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9397ab;">
+        <span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">WordPress</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">PHP</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">CSS</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">JavaScript</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">DNS</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">SSL</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Business email</span>
+      </div>
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #595d6c; margin: 18px 0 0;">Public launch pending — link added here the day it goes live</p>
+    </div>
+  </article>
+
+  <article data-rec style="max-width: 1240px; margin: 0 auto; padding: clamp(34px, 6vh, 60px) clamp(20px, 5vw, 64px); border-top: 1px solid rgba(233,233,237,0.14); display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start;">
+    <div>
+      <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(72px, 11vw, 168px); line-height: 0.8; letter-spacing: -0.055em; color: transparent; -webkit-text-stroke: 1px rgba(233,233,237,0.3); margin-bottom: 20px;">02</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 14px;">Digital product</div>
+      <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 1fr); font-family: 'IBM Plex Mono', monospace; font-size: 11px; border-top: 1px solid rgba(233,233,237,0.14);">
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Type</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Landing page &amp; funnel</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Language</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Arabic, RTL-first</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Focus</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Conversion</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Iterations</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #595d6c;">—</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Breakpoints</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">3 designed</dd>
+      </dl>
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 1.6; letter-spacing: 0.1em; text-transform: uppercase; color: #595d6c; margin: 18px 0 0;">Exhibit 01 above is this thinking, made draggable</p>
+    </div>
+    <div>
+      <h3 style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 400; font-size: clamp(28px, 4vw, 54px); line-height: 0.98; letter-spacing: -0.04em; margin: 0 0 10px;">Khutwa</h3>
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #75798c; margin: 0 0 26px;">Arabic-first landing page &amp; marketing funnel</p>
+      <div data-wipe style="margin-bottom: 26px;">
+        <image-slot id="wafito-x-khutwa" shape="rect" style="width: 100%; aspect-ratio: 16/9; display: block;" placeholder="Khutwa — full landing page, Arabic"></image-slot>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 1px;">
+          <image-slot id="wafito-x-khutwa-m" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="Mobile, 390px"></image-slot>
+          <image-slot id="wafito-x-khutwa-d" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="A funnel step"></image-slot>
+        </div>
+      </div>
+      <div data-split style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px);">
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">Situation</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">A digital product selling to an Arabic-speaking audience. A translated page was never going to be enough: reading direction, type, rhythm and the order of persuasion all differ.</p>
+        </div>
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">What we did</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">Built RTL-first, with the funnel designed as one sequence — traffic source through to conversion — rather than a page with a button on it. Hierarchy laid out around where an Arabic reader's attention actually lands.</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9397ab;">
+        <span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">HTML</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">CSS</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">JavaScript</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">RTL layout</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">CRO</span>
+      </div>
+    </div>
+  </article>
+
+  <article data-rec style="max-width: 1240px; margin: 0 auto; padding: clamp(34px, 6vh, 60px) clamp(20px, 5vw, 64px); border-top: 1px solid rgba(233,233,237,0.14); display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start;">
+    <div>
+      <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(72px, 11vw, 168px); line-height: 0.8; letter-spacing: -0.055em; color: transparent; -webkit-text-stroke: 1px rgba(233,233,237,0.3); margin-bottom: 20px;">03</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 14px;">We are the client</div>
+      <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 1fr); font-family: 'IBM Plex Mono', monospace; font-size: 11px; border-top: 1px solid rgba(233,233,237,0.14);">
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Role</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Client and builder</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Languages</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Arabic &amp; English</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Scope</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Brand · UX · CRO · legal · delivery · security</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Iterations</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #595d6c;">—</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Policy pages</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #595d6c;">—</dd>
+      </dl>
+    </div>
+    <div>
+      <h3 style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 400; font-size: clamp(28px, 4vw, 54px); line-height: 0.98; letter-spacing: -0.04em; margin: 0 0 10px;">WafiTo</h3>
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #75798c; margin: 0 0 26px;">Our own company site &amp; digital-product storefront</p>
+      <div data-wipe style="margin-bottom: 26px;">
+        <image-slot id="wafito-x-wafito" shape="rect" style="width: 100%; aspect-ratio: 16/9; display: block;" placeholder="mywafito.com — home or product page"></image-slot>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 1px;">
+          <image-slot id="wafito-x-wafito-m" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="Mobile, 390px"></image-slot>
+          <image-slot id="wafito-x-wafito-d" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="Checkout or trust detail"></image-slot>
+        </div>
+      </div>
+      <div data-split style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px);">
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">Situation</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">We sell digital products to a bilingual audience, so we face exactly what our clients face: a stranger deciding whether to trust us in eight seconds. A case study, not a testimonial — we are the client here and we say so.</p>
+        </div>
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">What we did</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">Brand, UX, Arabic-first interface decisions, landing pages tested against each other, conversion structure, policy pages, product delivery, security and the trust systems around a purchase. Including this page. The third exhibit is the room you are standing in.</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9397ab;">
+        <span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Bilingual UX</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">CRO</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Trust systems</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Delivery</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Security</span>
+      </div>
+    </div>
+  </article>
+
+  <article data-rec style="max-width: 1240px; margin: 0 auto; padding: clamp(34px, 6vh, 60px) clamp(20px, 5vw, 64px) clamp(52px, 9vh, 100px); border-top: 1px solid rgba(233,233,237,0.14); display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start;">
+    <div>
+      <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(72px, 11vw, 168px); line-height: 0.8; letter-spacing: -0.055em; color: transparent; -webkit-text-stroke: 1px rgba(233,233,237,0.3); margin-bottom: 20px;">04</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 14px;">Internal prototype · anonymised</div>
+      <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 1fr); font-family: 'IBM Plex Mono', monospace; font-size: 11px; border-top: 1px solid rgba(233,233,237,0.14);">
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Type</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Frontend application</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Interfaces</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Customer · driver · dispatch</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Status</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">Prototype, client anonymised</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Screens</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #595d6c;">—</dd>
+        <dt style="letter-spacing: 0.1em; text-transform: uppercase; color: #75798c; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1);">Breakpoints</dt><dd style="margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(233,233,237,0.1); color: #cfd3e5;">3 designed</dd>
+      </dl>
+    </div>
+    <div>
+      <h3 style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 400; font-size: clamp(28px, 4vw, 54px); line-height: 0.98; letter-spacing: -0.04em; margin: 0 0 10px;">Freight platform</h3>
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #75798c; margin: 0 0 26px;">Logistics web application — customer, driver, dispatch</p>
+      <div data-wipe style="margin-bottom: 26px;">
+        <image-slot id="wafito-x-freight" shape="rect" style="width: 100%; aspect-ratio: 16/9; display: block;" placeholder="Dispatch dashboard with live map — anonymised"></image-slot>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 1px;">
+          <image-slot id="wafito-x-freight-m" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="Driver view, mobile"></image-slot>
+          <image-slot id="wafito-x-freight-d" shape="rect" style="width: 100%; aspect-ratio: 16/10; display: block;" placeholder="Customer booking step"></image-slot>
+        </div>
+      </div>
+      <div data-split style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px);">
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">Problem</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">Small freight businesses still coordinate shipments over phone calls and spreadsheets. There was no request-match-track-complete workflow for them, so we built one to find out where the hard parts really are.</p>
+        </div>
+        <div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 10px;">What we built</div>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 0;">Three connected interfaces — booking flow, driver view, dispatch dashboard with live maps — all responsive, because logistics happens on a phone in a truck cab and on a monitor in an office within the same minute.</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9397ab;">
+        <span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">JavaScript</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Responsive dashboard</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Maps</span><span style="border: 1px solid rgba(233,233,237,0.16); padding: 5px 9px;">Logistics UI</span>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="method" style="border-top: 1px solid rgba(233,233,237,0.14); background: #101220;">
+  <div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 9vh, 104px) clamp(20px, 5vw, 64px);">
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end; margin-bottom: clamp(32px, 6vh, 60px);">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9);">The method</div>
+      <div>
+        <h2 data-rise style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 300; font-size: clamp(30px, 4.6vw, 62px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 16px; max-width: 26ch;">Clients don't buy websites. They buy a process.</h2>
+        <p data-rise style="font-size: clamp(14.5px, 1.35vw, 17px); line-height: 1.65; color: #b2b6ca; margin: 0; max-width: 56ch;">Eight steps, in the order they happen. No packages, no per-page pricing, no handoffs.</p>
+      </div>
+    </div>
+    <ol class="h-grid" style="list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));">
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">01</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Discovery</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">Your business, objectives, users and what success looks like — before any solution is proposed.</p>
+      </li>
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">02</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Requirements</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">Scope, content, integrations, constraints and the platform decision, written down so nothing is assumed.</p>
+      </li>
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">03</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Proposal</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">A quotation built for your engagement specifically — scope, complexity, integrations, outcomes.</p>
+      </li>
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">04</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Design</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">Structure first, then interface — at every breakpoint, reviewed with you before production code exists.</p>
+      </li>
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">05</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Development</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">Responsive, accessible and fast on the platform the requirements chose. Performance is a build decision.</p>
+      </li>
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">06</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Review</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">You see it on real devices. We test, correct and refine until it is right rather than merely finished.</p>
+      </li>
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">07</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Launch</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">Hosting, DNS, SSL, email and deployment handled by us. Exhibit 03, executed.</p>
+      </li>
+      <li data-rise style="background: #101220; padding: 22px 24px 26px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--a, #9184d9); margin-bottom: 12px;">08</div>
+        <div style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: -0.025em; margin-bottom: 8px;">Ongoing care</div>
+        <p style="font-size: 13.5px; line-height: 1.6; color: #9397ab; margin: 0;">Launch is the beginning. Improvements, maintenance, new features and guidance as you grow.</p>
+      </li>
+    </ol>
+
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; margin-top: clamp(46px, 8vh, 88px);">
+      <div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 14px;">Before you write</div>
+        <p style="font-size: 14px; line-height: 1.65; color: #9397ab; margin: 0; max-width: 34ch;">Answered here so the first call can be about your business instead.</p>
+      </div>
+      <div data-rise>
+        <details style="border-top: 1px solid rgba(233,233,237,0.14); padding: 18px 0;">
+          <summary style="display: flex; justify-content: space-between; gap: 18px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 19px; font-weight: 400; letter-spacing: -0.02em; color: #e9e9ed;">How are projects quoted?<span style="color: var(--a, #9184d9); font-family: 'IBM Plex Mono', monospace; font-size: 14px;">+</span></summary>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 13px 0 0; max-width: 66ch;">Individually — scope, complexity, technical requirements, integrations and expected outcomes. There are no one-size-fits-all packages, and we will not quote a number before we understand what you need.</p>
+        </details>
+        <details style="border-top: 1px solid rgba(233,233,237,0.14); padding: 18px 0;">
+          <summary style="display: flex; justify-content: space-between; gap: 18px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 19px; font-weight: 400; letter-spacing: -0.02em; color: #e9e9ed;">What do you need from me to begin?<span style="color: var(--a, #9184d9); font-family: 'IBM Plex Mono', monospace; font-size: 14px;">+</span></summary>
+          <ul style="margin: 13px 0 0; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.6; color: #b2b6ca;">
+            <li>A brief description of your business</li>
+            <li>Your objectives and target audience</li>
+            <li>Existing branding or design assets, if you have them</li>
+            <li>Any content, imagery or documentation you want included</li>
+            <li>Access to your domain or hosting, if these already exist</li>
+          </ul>
+        </details>
+        <details style="border-top: 1px solid rgba(233,233,237,0.14); padding: 18px 0;">
+          <summary style="display: flex; justify-content: space-between; gap: 18px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 19px; font-weight: 400; letter-spacing: -0.02em; color: #e9e9ed;">Who owns the final product?<span style="color: var(--a, #9184d9); font-family: 'IBM Plex Mono', monospace; font-size: 14px;">+</span></summary>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 13px 0 0; max-width: 66ch;">You do. On completion, ownership of the delivered website and project assets transfers to you, unless something different is agreed in writing before development begins.</p>
+        </details>
+        <details style="border-top: 1px solid rgba(233,233,237,0.14); border-bottom: 1px solid rgba(233,233,237,0.14); padding: 18px 0;">
+          <summary style="display: flex; justify-content: space-between; gap: 18px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 19px; font-weight: 400; letter-spacing: -0.02em; color: #e9e9ed;">What happens after launch?<span style="color: var(--a, #9184d9); font-family: 'IBM Plex Mono', monospace; font-size: 14px;">+</span></summary>
+          <p style="font-size: 14.5px; line-height: 1.68; color: #b2b6ca; margin: 13px 0 0; max-width: 66ch;">We remain available for improvements, maintenance, new features, performance work and technical guidance as your business evolves — and the person who built it is the person who answers.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="who" style="border-top: 1px solid rgba(233,233,237,0.14);">
+  <div data-split style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 9vh, 104px) clamp(20px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start;">
+    <div data-wipe>
+      <image-slot id="wafito-x-portrait" shape="rect" style="width: 100%; max-width: 340px; aspect-ratio: 4/5; display: block;" placeholder="Portrait of Ibrahim — dark background"></image-slot>
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; line-height: 1.7; letter-spacing: 0.14em; text-transform: uppercase; color: #595d6c; margin: 12px 0 0; max-width: 340px;">Salalah, Oman · English &amp; Arabic · every enquiry read personally</p>
+    </div>
+    <div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: 18px;">Who you are dealing with</div>
+      <p data-rise style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 300; font-size: clamp(24px, 3.1vw, 40px); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 24px; max-width: 30ch;">Small by design, so the person who understands your business is the person who builds it.</p>
+      <p data-rise style="font-size: clamp(14.5px, 1.3vw, 16.5px); line-height: 1.7; color: #b2b6ca; margin: 0 0 18px; max-width: 62ch;">WafiTo takes on a limited number of engagements at a time. Each begins with a discovery conversation and ends with a production website we still maintain — domain, DNS, SSL, hosting, business email and performance included in the build, not sold back to you as discoveries.</p>
+      <p data-rise style="font-size: clamp(14.5px, 1.3vw, 16.5px); line-height: 1.7; color: #b2b6ca; margin: 0 0 30px; max-width: 62ch;">Nothing on this page is an invented statistic. Where a figure is not yet confirmed it appears as a dash.</p>
+      <blockquote data-rise style="margin: 0; border-left: 1px solid var(--a, #9184d9); padding: 2px 0 2px 22px; max-width: 54ch;">
+        <p style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(17px, 1.8vw, 22px); font-weight: 400; line-height: 1.35; letter-spacing: -0.02em; margin: 0 0 14px;">“Every project is designed, developed and delivered with direct communication from me — no handoffs, no shortcuts.”</p>
+        <footer style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #75798c;"><span style="color: #cfd3e5;">Ibrahim Ismail</span> · Founder &amp; digital solutions engineer</footer>
+      </blockquote>
+      <sc-if value="{{ showEngineering }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top: clamp(34px, 6vh, 60px);">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #595d6c; margin-bottom: 4px;">The engineering underneath — not client work, listed because the design sits on it</div>
+        <div style="display: grid; gap: 0;">
+          <div style="border-top: 1px solid rgba(233,233,237,0.14); padding: 15px 0; display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 8px 24px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #cfd3e5;">MailTrace</div>
+            <div style="font-size: 13.5px; line-height: 1.6; color: #9397ab;">Email delivery and tracking service — Node.js, Express, mail-provider integration. Running and publicly reachable. <a href="https://mail-trace--zrcwdd.replit.app" target="_blank" rel="noopener">Open ↗</a></div>
+          </div>
+          <div style="border-top: 1px solid rgba(233,233,237,0.14); padding: 15px 0; display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 8px 24px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #cfd3e5;">Parking detection</div>
+            <div style="font-size: 13.5px; line-height: 1.6; color: #9397ab;">Computer vision for free-parking-space detection using Mask R-CNN, with SMS notification. Hackathon semi-finalist.</div>
+          </div>
+          <div style="border-top: 1px solid rgba(233,233,237,0.14); border-bottom: 1px solid rgba(233,233,237,0.14); padding: 15px 0; display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 8px 24px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #cfd3e5;">Video platform study</div>
+            <div style="font-size: 13.5px; line-height: 1.6; color: #9397ab;">A React front-end study of a large video product — component architecture, data fetching and responsive media layout at scale.</div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+</section>
+
+<section id="contact" style="border-top: 1px solid rgba(233,233,237,0.14); background: #101220;">
+  <div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 9vh, 104px) clamp(20px, 5vw, 64px) clamp(56px, 10vh, 110px);">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a, #9184d9); margin-bottom: clamp(22px, 4vh, 40px);">Write to us</div>
+    <h2 data-wipe style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 250; font-size: clamp(38px, 8.5vw, 124px); line-height: 0.88; letter-spacing: -0.045em; margin: 0 0 clamp(30px, 5vh, 56px); max-width: 20ch;">Tell us what your business needs to do online.</h2>
+    <div data-split style="display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start;">
+      <div>
+        <p style="font-size: 15px; line-height: 1.7; color: #b2b6ca; margin: 0 0 28px; max-width: 40ch;">Every enquiry is reviewed personally, usually within one to two business days. No sales sequence, no automated follow-ups.</p>
+        <div style="display: grid; gap: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">
+          <div style="border-top: 1px solid rgba(233,233,237,0.14); padding: 13px 0; display: grid; grid-template-columns: minmax(0, 92px) minmax(0, 1fr); gap: 14px; align-items: baseline;">
+            <span style="letter-spacing: 0.14em; text-transform: uppercase; color: #75798c;">Email</span>
+            <a href="mailto:contact@mywafito.com" style="font-size: 14px; overflow-wrap: anywhere;">contact@mywafito.com</a>
+          </div>
+          <div style="border-top: 1px solid rgba(233,233,237,0.14); padding: 13px 0; display: grid; grid-template-columns: minmax(0, 92px) minmax(0, 1fr); gap: 14px; align-items: baseline;">
+            <span style="letter-spacing: 0.14em; text-transform: uppercase; color: #75798c;">WhatsApp</span>
+            <a href="https://wa.me/96890928132" target="_blank" rel="noopener" style="font-size: 14px;">+968 9092 8132</a>
+          </div>
+          <div style="border-top: 1px solid rgba(233,233,237,0.14); border-bottom: 1px solid rgba(233,233,237,0.14); padding: 13px 0; display: grid; grid-template-columns: minmax(0, 92px) minmax(0, 1fr); gap: 14px; align-items: baseline;">
+            <span style="letter-spacing: 0.14em; text-transform: uppercase; color: #75798c;">Reply</span>
+            <span style="font-size: 13px; color: #cfd3e5; letter-spacing: 0.04em;">1–2 business days · by Ibrahim</span>
+          </div>
+        </div>
+      </div>
+      <form onSubmit="{{ onSubmit }}" style="display: grid; gap: 0; min-width: 0;">
+        <label for="xf-name" style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; border-top: 1px solid rgba(233,233,237,0.14); padding: 14px 0 6px;">Your name</label>
+        <input id="xf-name" name="name" type="text" required autoComplete="name" style="width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 1px solid rgba(233,233,237,0.14); color: #e9e9ed; font-size: clamp(16px, 1.6vw, 20px); padding: 0 0 14px; outline: none;" style-focus="border-bottom-color: #9184d9;">
+        <label for="xf-email" style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; padding: 18px 0 6px;">Email</label>
+        <input id="xf-email" name="email" type="email" required autoComplete="email" style="width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 1px solid rgba(233,233,237,0.14); color: #e9e9ed; font-size: clamp(16px, 1.6vw, 20px); padding: 0 0 14px; outline: none;" style-focus="border-bottom-color: #9184d9;">
+        <label for="xf-org" style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; padding: 18px 0 6px;">Business — optional</label>
+        <input id="xf-org" name="organisation" type="text" style="width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 1px solid rgba(233,233,237,0.14); color: #e9e9ed; font-size: clamp(16px, 1.6vw, 20px); padding: 0 0 14px; outline: none;" style-focus="border-bottom-color: #9184d9;">
+        <label for="xf-msg" style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #75798c; padding: 18px 0 6px;">What are you trying to achieve?</label>
+        <textarea id="xf-msg" name="message" rows="4" required style="width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 1px solid rgba(233,233,237,0.14); color: #e9e9ed; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.5; padding: 0 0 14px; outline: none; resize: vertical;" style-focus="border-bottom-color: #9184d9;"></textarea>
+        <button type="submit" style="justify-self: start; margin-top: 26px; cursor: pointer; background: var(--a, #9184d9); border: 0; color: #0b0c14; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; padding: 14px 26px;" style-hover="background: #c8c2ee;">{{ submitLabel }}</button>
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; line-height: 1.7; letter-spacing: 0.14em; text-transform: uppercase; color: #595d6c; margin: 16px 0 0;">{{ formNote }}</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer style="border-top: 1px solid rgba(233,233,237,0.14);">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 30px clamp(20px, 5vw, 64px) 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 22px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #595d6c;">
+    <span style="display: flex; align-items: center; gap: 10px;">
+      <img src="uploads/logo-1786034197449.png" alt="" width="15" height="15" style="width: 15px; height: 15px; object-fit: contain; display: block;">
+      WafiTo · Digital solutions · Salalah, Oman
+    </span>
+    <span style="display: flex; gap: 20px; flex-wrap: wrap;">
+      <a href="mailto:contact@mywafito.com" style="color: #9397ab;">contact@mywafito.com</a>
+      <a href="https://try.ka.nz/ai/ibrahimismail" target="_blank" rel="noopener" style="color: #9397ab;">Founder profile</a>
+      <span>English · العربية</span>
+    </span>
+  </div>
+</footer>
+
+</div>
+
+<div style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; height: 38px; box-sizing: border-box; display: flex; align-items: stretch; justify-content: space-between; gap: 16px; padding: 0 clamp(12px, 3vw, 28px); background: rgba(11,12,20,0.88); backdrop-filter: blur(14px); border-top: 1px solid rgba(233,233,237,0.16); font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase;">
+  <div ref="{{ progRef }}" style="position: absolute; left: 0; top: -1px; height: 1px; width: 0%; background: var(--a, #9184d9);"></div>
+  <a href="#top" style="display: flex; align-items: center; gap: 8px; color: #b2b6ca; flex-shrink: 0;">
+    <img src="uploads/logo-1786034197449.png" alt="WafiTo" width="13" height="13" style="width: 13px; height: 13px; object-fit: contain; display: block;">
+    <span data-hud-labels>WafiTo</span>
+  </a>
+  <nav ref="{{ hudRef }}" style="display: flex; align-items: stretch; gap: clamp(10px, 2vw, 26px); overflow: hidden;">
+    <a href="#seam" data-chapter="seam" style="display: flex; align-items: center; gap: 7px; color: #595d6c; transition: color 220ms linear;"><span data-hudtick style="width: 5px; height: 5px; background: #3f424d; display: block; transition: background 220ms linear;"></span><span data-hud-labels>01 Seam</span></a>
+    <a href="#morph" data-chapter="morph" style="display: flex; align-items: center; gap: 7px; color: #595d6c; transition: color 220ms linear;"><span data-hudtick style="width: 5px; height: 5px; background: #3f424d; display: block; transition: background 220ms linear;"></span><span data-hud-labels>02 Rig</span></a>
+    <a href="#stack" data-chapter="stack" style="display: flex; align-items: center; gap: 7px; color: #595d6c; transition: color 220ms linear;"><span data-hudtick style="width: 5px; height: 5px; background: #3f424d; display: block; transition: background 220ms linear;"></span><span data-hud-labels>03 Stack</span></a>
+    <a href="#work" data-chapter="work" style="display: flex; align-items: center; gap: 7px; color: #595d6c; transition: color 220ms linear;"><span data-hudtick style="width: 5px; height: 5px; background: #3f424d; display: block; transition: background 220ms linear;"></span><span data-hud-labels>Record</span></a>
+    <a href="#method" data-chapter="method" style="display: flex; align-items: center; gap: 7px; color: #595d6c; transition: color 220ms linear;"><span data-hudtick style="width: 5px; height: 5px; background: #3f424d; display: block; transition: background 220ms linear;"></span><span data-hud-labels>Method</span></a>
+  </nav>
+  <div style="display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); flex-shrink: 0;">
+    <span ref="{{ vpRef }}" data-hud-labels style="color: #595d6c; font-variant-numeric: tabular-nums; letter-spacing: 0.1em;">— × —</span>
+    <a href="#contact" style="color: var(--a, #9184d9);">Write →</a>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#9184d9&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#9184d9&quot;,&quot;#d9a34e&quot;,&quot;#4ec9b0&quot;,&quot;#e9e9ed&quot;],&quot;section&quot;:&quot;Signal&quot;},&quot;showLens&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Signal&quot;},&quot;showEngineering&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Sections&quot;},&quot;formEndpoint&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Contact form&quot;}}">
+const PAD = 22, CHROME_H = 22, WMIN = 390, WMAX = 1180;
+const NOTES = {
+  phone: "One column. Navigation is a menu button, the hero image is gone, the type has stepped down — nothing is hidden, the layout is re-thought.",
+  desktop: "Three columns, the widest measure the type will take, the band across four. Identical HTML throughout — only the space changed."
+};
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const RIG_MS = 900, MIN_SCALE = 0.7;
+// cubic-bezier(.65,.02,.25,1) — the exact curve on the frame's width transition
+function bezier(x) {
+  const cx = 3 * 0.65, bx = 3 * (0.25 - 0.65) - cx, ax = 1 - cx - bx;
+  const cy = 3 * 0.02, by = 3 * (1 - 0.02) - cy, ay = 1 - cy - by;
+  let t = x;
+  for (let i = 0; i < 6; i++) {
+    const d = (3 * ax * t + 2 * bx) * t + cx;
+    if (Math.abs(d) < 1e-6) break;
+    t -= (((ax * t + bx) * t + cx) * t - x) / d;
+  }
+  t = clamp01(t);
+  return ((ay * t + by) * t + cy) * t;
+}
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+const SEAM = {
+  en: {
+    brand: "Athar Clinics", nav: ["Product", "Pricing", "Support"], cta: "Start free",
+    kick: "Practice software · Gulf",
+    head: "Run the whole clinic from one screen.",
+    sub: "Scheduling, patient records and billing for small practices — one system, in the language your front desk actually speaks.",
+    c1: "Scheduling", c1b: "Rooms, staff and equipment on a single calendar that cannot double-book.",
+    c2: "Records", c2b: "Patient history where the doctor is already looking, not three tabs away.",
+    c3: "Billing", c3b: "Invoices, insurance claims and receipts closed the same day."
+  },
+  ar: {
+    brand: "عيادات أثر", nav: ["المنتج", "الأسعار", "الدعم"], cta: "ابدأ مجاناً",
+    kick: "برنامج العيادات · الخليج",
+    head: "أدر العيادة بالكامل من شاشة واحدة.",
+    sub: "المواعيد وملفات المرضى والفواتير لعيادة صغيرة — نظام واحد، وباللغة التي يتحدثها موظف الاستقبال فعلاً.",
+    c1: "المواعيد", c1b: "الغرف والكوادر والأجهزة في تقويم واحد لا يقبل الحجز المزدوج.",
+    c2: "الملفات", c2b: "تاريخ المريض أمام الطبيب مباشرة، لا في ثلاث نوافذ.",
+    c3: "الفواتير", c3b: "الفواتير ومطالبات التأمين والإيصالات تُقفل في اليوم نفسه."
+  }
+};
+
+class Component extends DCLogic {
+  state = { reduced: false, short: false, sent: false };
+
+  constructor(props) {
+    super(props);
+    const R = () => React.createRef();
+    this.rootRef = R(); this.lensRef = R(); this.clockRef = R(); this.dotRef = R();
+    this.seamRef = R(); this.seamBarRef = R(); this.seamGripRef = R(); this.seamReadRef = R();
+    this.mSecRef = R(); this.mStageRef = R(); this.mFrameRef = R(); this.mPortRef = R();
+    this.mContentRef = R(); this.mChromeRef = R(); this.mNavRef = R(); this.mCardsRef = R();
+    this.readRef = R(); this.noteRef = R(); this.railRef = R(); this.headRef = R(); this.panRef = R();
+    this.tick1Ref = R(); this.tick2Ref = R(); this.l1Ref = R(); this.l2Ref = R(); this.l3Ref = R();
+    this.b1Ref = R(); this.b2Ref = R(); this.b3Ref = R();
+    this.wireRef = R(); this.wireFillRef = R(); this.progRef = R(); this.hudRef = R(); this.vpRef = R();
+    this.seamP = 0.5; this.seamTouched = false; this.phase = -1; this.chCache = {};
+    this.chapter = ""; this.lastProg = -1e9; this.lastWire = -1; this.lastVp = "";
+    this.device = "phone"; this.counted = false;
+    // built ONCE: a stable reference, so renderVals never hands the runtime a new array
+    const base = "position: absolute; top: 0; left: 0; width: 100%; overflow: hidden; pointer-events: none;";
+    this.seamLayers = [
+      { id: "en", dir: "ltr", t: SEAM.en, pos: base, font: "'Inter', system-ui, sans-serif" },
+      { id: "ar", dir: "rtl", t: SEAM.ar, pos: base + " clip-path: inset(0 0 0 50%);", font: "'IBM Plex Sans Arabic', system-ui, sans-serif" }
+    ];
+  }
+
+  seamDown = (e) => {
+    this.seamTouched = true; this.dragging = true;
+    this.setSeam(this.seamFrom(e.clientX));
+  };
+
+  seamKey = (e) => {
+    const step = e.shiftKey ? 0.1 : 0.02;
+    if (e.key === "ArrowLeft") { this.seamTouched = true; this.setSeam(this.seamP - step); e.preventDefault(); }
+    if (e.key === "ArrowRight") { this.seamTouched = true; this.setSeam(this.seamP + step); e.preventDefault(); }
+  };
+
+  goPhone = () => this.setDevice("phone");
+  goDesktop = () => this.setDevice("desktop");
+
+  componentDidMount() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.setState({ reduced });
+    this.paint();
+
+    this.tickClock();
+    this.clockTimer = setInterval(() => this.tickClock(), 1000);
+
+    // one rAF loop drives every scroll-linked instrument, each subsystem gated
+    // to when it is anywhere near the viewport and dirty-checked before writes
+    this.nearWire = false;
+    if ("IntersectionObserver" in window) {
+      this.gate = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.target === this.wireRef.current) this.nearWire = e.isIntersecting; });
+      }, { rootMargin: "60% 0px" });
+      if (this.wireRef.current) this.gate.observe(this.wireRef.current);
+      if (this.mSecRef.current) {
+        this.countIO = new IntersectionObserver((es) => {
+          if (es[0].isIntersecting && !this.counted) { this.counted = true; this.countUp(); }
+        }, { threshold: 0.25 });
+        this.countIO.observe(this.mSecRef.current);
+      }
+    } else { this.nearWire = true; this.countUp(); }
+
+    this.loop = () => {
+      this.rafId = requestAnimationFrame(this.loop);
+      if (document.hidden) return;
+      if (this.nearWire) this.wire();
+      this.hud();
+    };
+    this.rafId = requestAnimationFrame(this.loop);
+    this.setDevice("phone", true);
+
+    this.onResize = () => { this.lastProg = -1e9; this.lastWire = -1; this.docH = null;
+      this.layoutSeam(); this.paint(); this.fit(true); };
+    // the HUD is the only persistent chrome: it must read true at scrollY 0
+    this.hud();
+    window.addEventListener("resize", this.onResize);
+
+    // The lens: a survey grid that only exists where the pointer is. Most
+    // visitors arrive on a touch screen and have no pointer at all, so the lens
+    // drives itself — a ghost cursor wandering the page on two detuned sines
+    // (never repeating, never hitting the edges). A real pointer, where one
+    // exists, simply takes the wheel and hands it back after a few idle seconds.
+    if (!reduced) {
+      const l0 = this.lensRef.current;
+      if (l0) l0.style.opacity = "1";
+
+      this.drift = (t) => {
+        const l = this.lensRef.current;
+        if (l) {
+          const w = window.innerWidth, h = window.innerHeight;
+          // Two summed sines per axis, not multiplied: a product passes through
+          // zero and the glow parks dead centre looking frozen. Summed, the path
+          // is a slow Lissajous that never repeats and never stalls. Amplitudes
+          // total 0.40/0.37 so it stays clear of the edges.
+          const x = 0.5 + 0.30 * Math.sin(t * 0.00056) + 0.10 * Math.sin(t * 0.00160 + 0.6);
+          const y = 0.46 + 0.28 * Math.cos(t * 0.00043) + 0.09 * Math.sin(t * 0.00110 + 1.1);
+          l.style.setProperty("--mx", (x * w).toFixed(1) + "px");
+          l.style.setProperty("--my", (y * h).toFixed(1) + "px");
+          // second ghost: prime-ish ratios against the first so the two never
+          // fall into step, and a counter-rotating y so they mostly stay apart
+          const x2 = 0.5 + 0.31 * Math.cos(t * 0.00047 + 2.4) + 0.09 * Math.sin(t * 0.00131 + 3.1);
+          const y2 = 0.5 - 0.29 * Math.sin(t * 0.00061 + 0.8) - 0.08 * Math.cos(t * 0.00149);
+          l.style.setProperty("--mx2", (x2 * w).toFixed(1) + "px");
+          l.style.setProperty("--my2", (y2 * h).toFixed(1) + "px");
+        }
+        this.driftId = requestAnimationFrame(this.drift);
+      };
+      this.driftId = requestAnimationFrame(this.drift);
+    }
+
+    this.onSeamMove = (e) => { if (this.dragging) { this.setSeam(this.seamFrom(e.clientX)); e.preventDefault(); } };
+    this.onSeamUp = () => { this.dragging = false; };
+    window.addEventListener("pointermove", this.onSeamMove, { passive: false });
+    window.addEventListener("pointerup", this.onSeamUp);
+    window.addEventListener("pointercancel", this.onSeamUp);
+
+    this.layoutSeam();
+    // zoom, font swap and container reflow all land here; guarded against the
+    // height write feeding itself back in
+    if ("ResizeObserver" in window && this.seamRef.current) {
+      this.seamRO = new ResizeObserver(() => {
+        const el = this.seamRef.current;
+        if (el && el.clientWidth !== this.seamW) { this.layoutSeam(); this.setSeam(this.seamP); }
+      });
+      this.seamRO.observe(this.seamRef.current);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { this.layoutSeam(); this.setSeam(this.seamP); }).catch(() => {});
+    }
+    this.setSeam(reduced ? 0.5 : 0.94);
+    if (!reduced && "IntersectionObserver" in window && this.seamRef.current) {
+      this.seamIO = new IntersectionObserver((es) => {
+        if (es[0].isIntersecting && !this.seamTouched) { this.seamIO.disconnect(); this.hintSeam(); }
+      }, { threshold: 0.35 });
+      this.seamIO.observe(this.seamRef.current);
+    } else {
+      this.setSeam(0.5);
+    }
+
+    this.reveal(reduced);
+  }
+
+  componentDidUpdate() {
+    const key = (this.props.accent || "") + "|" + (this.props.showLens ?? true);
+    if (key !== this.paintKey) this.paint();
+    // React rewrites the style attribute from the template on every re-render,
+    // which reverts the imperative frame/port geometry. Re-assert it here —
+    // but never mid-travel, or the instant re-apply would snap the transition.
+    if (!this.animating) this.fit(true);
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this.rafId);
+    if (this.gate) this.gate.disconnect();
+    clearInterval(this.clockTimer);
+    clearTimeout(this.flashTimer);
+    window.removeEventListener("resize", this.onResize);
+    cancelAnimationFrame(this.driftId);
+    window.removeEventListener("pointermove", this.onSeamMove);
+    window.removeEventListener("pointerup", this.onSeamUp);
+    window.removeEventListener("pointercancel", this.onSeamUp);
+    if (this.seamIO) this.seamIO.disconnect();
+    if (this.seamRO) this.seamRO.disconnect();
+    if (this.countIO) this.countIO.disconnect();
+    cancelAnimationFrame(this.trackId);
+    if (this.io) this.io.disconnect();
+  }
+
+  paint() {
+    const r = this.rootRef.current; if (!r) return;
+    this.paintKey = (this.props.accent || "") + "|" + (this.props.showLens ?? true);
+    r.style.setProperty("--a", this.props.accent || "#9184d9");
+    const l = this.lensRef.current;
+    if (l) l.style.display = (this.props.showLens ?? true) ? "block" : "none";
+  }
+
+  tickClock() {
+    const c = this.clockRef.current; if (!c) return;
+    try {
+      c.textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Muscat", hour12: false });
+    } catch (err) { c.textContent = new Date().toLocaleTimeString(); }
+  }
+
+  /* ---------- exhibit 01: the seam ---------- */
+  // Both layers render at the container's OWN width — scale 1 up to 1000px, so
+  // there is no shrunken type at any zoom level and the container queries inside
+  // do the reflowing. Above 1000px the design is scaled UP, never down.
+  // The transform lives on the inner child, never on the layer: clip-path
+  // resolves in the layer's box, so scaling the layer would scale the reveal
+  // edge with it and the seam would drift off the grip at every zoom.
+  layoutSeam() {
+    const wrap = this.seamRef.current; if (!wrap) return;
+    const W = this.seamW = wrap.clientWidth;
+    if (!W) return;
+    const designW = Math.min(W, 1000);
+    const scale = W / designW;
+    const inners = Array.from(wrap.querySelectorAll("[data-layer]")).map((n) => {
+      n.style.transform = "none";
+      return { layer: n, inner: n.firstElementChild };
+    });
+    inners.forEach(({ inner }) => {
+      if (!inner) return;
+      inner.style.width = designW + "px";
+      inner.style.height = "auto";
+      // The RTL layer would otherwise sit flush RIGHT inside the wider wrap and
+      // then scale away from its top-left origin, throwing the Arabic side
+      // sideways out of the frame. Physical margins pin both layers left.
+      inner.style.marginLeft = "0px";
+      inner.style.marginRight = "auto";
+      inner.style.transform = scale === 1 ? "none" : "scale(" + scale.toFixed(4) + ")";
+      inner.style.transformOrigin = "top left";
+    });
+    // Row-for-row alignment is the whole claim under this widget, so the blocks
+    // whose content length differs by script get one shared height: the two
+    // directions then step at identical y across the drag line.
+    const equalise = (sel) => {
+      const els = inners.map(({ inner }) => inner && inner.querySelector(sel)).filter(Boolean);
+      els.forEach((e) => { e.style.height = "auto"; });
+      const max = els.reduce((m, e) => Math.max(m, e.scrollHeight), 0);
+      els.forEach((e) => { e.style.height = max + "px"; });
+    };
+    equalise(".s-sub");
+    equalise(".s-cards");
+    let h = 0;
+    inners.forEach(({ inner }) => { if (inner) h = Math.max(h, inner.scrollHeight); });
+    inners.forEach(({ layer, inner }) => {
+      if (inner) inner.style.height = h + "px";
+      layer.style.height = h + "px";
+    });
+    wrap.style.height = Math.round(h * scale) + "px";
+  }
+
+  seamFrom(clientX) {
+    const w = this.seamRef.current; if (!w) return this.seamP;
+    const b = w.getBoundingClientRect();
+    return clamp01((clientX - b.left) / Math.max(1, b.width));
+  }
+
+  setSeam(p) {
+    this.seamP = clamp01(p);
+    const pct = (this.seamP * 100).toFixed(2) + "%";
+    const w = this.seamRef.current;
+    const ar = w && w.querySelector('[data-layer="ar"]');
+    if (ar) ar.style.clipPath = "inset(0 0 0 " + pct + ")";
+    if (this.seamBarRef.current) this.seamBarRef.current.style.left = pct;
+    if (this.seamGripRef.current) {
+      this.seamGripRef.current.style.left = pct;
+      this.seamGripRef.current.setAttribute("aria-valuenow", Math.round(this.seamP * 100));
+    }
+    if (this.seamReadRef.current) this.seamReadRef.current.textContent = "seam " + Math.round(this.seamP * 100) + "%";
+  }
+
+  hintSeam() {
+    const t0 = performance.now(), from = this.seamP, to = 0.5;
+    const step = (t) => {
+      if (this.seamTouched) return;
+      const k = clamp01((t - t0) / 1000);
+      this.setSeam(from + (to - from) * easeOut(k));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- exhibit 02: the rig ----------
+     No scroll hijacking and no sticky pin. The frame's width is a CSS
+     transition; the container queries inside reflow the site as it travels, so
+     the motion is the browser's own interpolation rather than a scroll scrub.
+     JS only READS the animating width to drive the readout. */
+
+  desktopW() {
+    const stage = this.mStageRef.current;
+    const avail = stage ? stage.clientWidth : WMAX;
+    return Math.round(Math.max(1024, Math.min(WMAX, avail - PAD)));
+  }
+
+  setDevice(d, silent) {
+    this.device = d;
+    [[this.b1Ref, "phone"], [this.b2Ref, "desktop"]].forEach(([r, key]) => {
+      const b = r.current; if (!b) return;
+      const on = key === d;
+      b.style.color = on ? "#0b0c14" : "#75798c";
+      b.style.background = on ? "var(--a, #9184d9)" : "#0b0c14";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    [[this.l1Ref, "phone"], [this.l2Ref, "desktop"]].forEach(([r, key]) => {
+      if (r.current) r.current.style.color = key === d ? "var(--a, #9184d9)" : "#595d6c";
+    });
+    if (this.noteRef.current) {
+      const n = this.noteRef.current;
+      if (silent || this.state.reduced) { n.textContent = NOTES[d]; n.style.opacity = "1"; }
+      else {
+        n.style.opacity = "0";
+        clearTimeout(this.noteTimer);
+        this.noteTimer = setTimeout(() => { n.textContent = NOTES[d]; n.style.opacity = "1"; }, 240);
+      }
+    }
+    const from = this.curW || WMIN;
+    const to = d === "phone" ? WMIN : this.desktopW();
+    this.curW = to;
+    this.fit(silent);
+    // start the authored tween on the frame the CSS transition actually begins,
+    // otherwise the readout runs ~120ms ahead of the frame it is describing
+    if (silent) this.readOut(to);
+    else requestAnimationFrame(() => requestAnimationFrame(() => this.track(from, to)));
+  }
+
+  fit(instant) {
+    const frame = this.mFrameRef.current, stage = this.mStageRef.current;
+    if (!frame || !stage) return;
+    const availW = stage.clientWidth, availH = stage.clientHeight;
+    const dw = this.desktopW();
+    const w = this.device === "phone" ? WMIN : dw;
+    // A narrow stage (200% zoom) cannot fit 1024px above a legible scale: the
+    // old fit-to-width collapsed desktop to 0.40 — illegible, and only ~20px
+    // wider on screen than mobile, which is why the travel looked like nothing
+    // moved. Below the legibility floor the rig stops shrinking and PANS
+    // instead, so type stays readable and the width travel is fully visible.
+    const pan = Math.min(1, availW / (dw + PAD)) < MIN_SCALE;
+    const fitScale = Math.min(1, availW / (w + PAD));
+    const scale = pan ? Math.max(MIN_SCALE, fitScale) : fitScale;
+    // Anchoring is decided by the DESKTOP width, not the current one, so it
+    // stays put across the toggle and only the width animates.
+    stage.style.overflow = pan ? "auto hidden" : "hidden";
+    if (this.panRef.current) this.panRef.current.style.display = pan && this.device !== "phone" ? "inline" : "none";
+    frame.style.left = pan ? "0px" : "50%";
+    frame.style.transformOrigin = pan ? "top left" : "top center";
+    // Frame is TOP-anchored, so any vertical shortfall clips the foot of the
+    // mini-site — never its chrome bar and header, which is where the burger
+    // menu the caption talks about lives.
+    const portH = Math.max(240, Math.round(availH / scale - CHROME_H));
+    if (this.mPortRef.current) this.mPortRef.current.style.height = portH + "px";
+    if (instant) frame.style.transition = "none";
+    frame.style.width = w + "px";
+    frame.style.transform = (pan ? "translateX(0)" : "translateX(-50%)") + " scale(" + scale.toFixed(4) + ")";
+    if (instant) { void frame.offsetWidth; frame.style.transition = ""; this.readOut(w); }
+  }
+
+  // The readout is AUTHORED on the same curve and duration as the CSS width
+  // transition, never measured back off the DOM: React rewrites the style
+  // attribute on re-render, so any measurement loop races reconciliation and
+  // settles on a stale width. Authoring the number cannot desync.
+  track(from, to) {
+    cancelAnimationFrame(this.trackId);
+    if (from === to || this.state.reduced) { this.readOut(to); return; }
+    const t0 = performance.now();
+    this.animating = true;
+    const step = (t) => {
+      const k = clamp01((t - t0) / RIG_MS);
+      this.readOut(Math.round(from + (to - from) * bezier(k)));
+      if (k < 1) this.trackId = requestAnimationFrame(step);
+      else { this.animating = false; this.readOut(to); }
+    };
+    this.trackId = requestAnimationFrame(step);
+  }
+
+  readOut(w) {
+    if (this.readRef.current) this.readRef.current.textContent = w;
+    if (this.mChromeRef.current) {
+      const t = w < 720 ? "Mobile" : w < 1024 ? "Reflowing" : "Desktop";
+      if (this.mChromeRef.current.textContent !== t) this.mChromeRef.current.textContent = t;
+    }
+    const span = Math.max(1, this.desktopW() - WMIN);
+    const pct = clamp01((w - WMIN) / span) * 100;
+    if (this.railRef.current) this.railRef.current.style.width = pct.toFixed(2) + "%";
+    if (this.headRef.current) this.headRef.current.style.left = pct.toFixed(2) + "%";
+    if (this.tick1Ref.current) this.tick1Ref.current.style.left = (clamp01((720 - WMIN) / span) * 100).toFixed(2) + "%";
+  }
+
+  countUp() {
+    const els = Array.from(document.querySelectorAll("[data-count]"));
+    if (!els.length) return;
+    if (this.state.reduced) {
+      els.forEach((el) => { el.textContent = (parseInt(el.getAttribute("data-count"), 10) || 0).toLocaleString() + (el.getAttribute("data-suffix") || ""); });
+      return;
+    }
+    const t0 = performance.now(), dur = 1100;
+    const step = (t) => {
+      const k = easeOut(clamp01((t - t0) / dur));
+      els.forEach((el) => {
+        const target = parseInt(el.getAttribute("data-count"), 10) || 0;
+        el.textContent = Math.round(target * k).toLocaleString() + (el.getAttribute("data-suffix") || "");
+      });
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- exhibit 03: the wire ---------- */
+  wire() {
+    const ol = this.wireRef.current, fill = this.wireFillRef.current;
+    if (!ol || !fill) return;
+    const r = ol.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    const k = clamp01((window.innerHeight * 0.72 - r.top) / Math.max(1, r.height));
+    if (Math.abs(k - this.lastWire) < 0.002) return;   // dirty check before any write
+    this.lastWire = k;
+    fill.style.height = (k * 100).toFixed(2) + "%";
+    const yHead = r.top + r.height * k;
+    const accent = this.props.accent || "#9184d9";
+    if (!this.nodes) this.nodes = Array.from(ol.querySelectorAll("[data-node]")).map((li) => ({ li, dot: li.querySelector("[data-dot]"), on: null }));
+    this.nodes.forEach((n) => {
+      if (!n.dot) return;
+      const on = n.li.getBoundingClientRect().top + 12 <= yHead;
+      if (on === n.on) return;
+      n.on = on;
+      n.dot.style.borderColor = on ? accent : "#3f424d";
+      n.dot.style.background = on ? accent : "#101220";
+    });
+  }
+
+  /* ---------- chrome ---------- */
+  hud() {
+    const y = window.scrollY;
+    if (Math.abs(y - this.lastProg) < 2) return;       // dirty check before any read/write
+    this.lastProg = y;
+    // re-read every ~40 frames so opening a <details> cannot leave it stale
+    if (this.docH == null || (this.docTick = (this.docTick || 0) + 1) % 40 === 0) this.docH = document.documentElement.scrollHeight;
+    const max = Math.max(1, this.docH - window.innerHeight);
+    if (this.progRef.current) this.progRef.current.style.width = clamp01(y / max) * 100 + "%";
+    const t = window.innerWidth + " × " + window.innerHeight;
+    if (this.vpRef.current && t !== this.lastVp) { this.lastVp = t; this.vpRef.current.textContent = t; }
+    const nav = this.hudRef.current; if (!nav) return;
+    let current = "";
+    ["seam", "morph", "stack", "work", "method", "contact"].forEach((id) => {
+      const el = id === "morph" ? this.mSecRef.current : document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.45) current = id;
+    });
+    if (current === this.chapter) return;
+    this.chapter = current;
+    const accent = this.props.accent || "#9184d9";
+    nav.querySelectorAll("[data-chapter]").forEach((a) => {
+      const on = a.getAttribute("data-chapter") === current;
+      a.style.color = on ? "#e9e9ed" : "#595d6c";
+      const t = a.querySelector("[data-hudtick]");
+      if (t) t.style.background = on ? accent : "#3f424d";
+    });
+  }
+
+  /* ---------- entrances ---------- */
+  // Entrances run on compositor-only properties (opacity + translate). The
+  // stagger is computed PER BATCH from document order, so a group entering
+  // together cascades in reading order instead of inheriting a rolling global
+  // counter — that was the source of the uneven, clunky timing.
+  reveal(reduced) {
+    const nodes = Array.from(document.querySelectorAll("[data-rise],[data-wipe]"));
+    const clear = (n) => {
+      n.style.opacity = "1"; n.style.transform = "none"; n.style.clipPath = "none";
+      n.style.willChange = "auto";
+    };
+    if (reduced || !("IntersectionObserver" in window)) { nodes.forEach(clear); return; }
+
+    nodes.forEach((n) => {
+      const wipe = n.hasAttribute("data-wipe");
+      n.style.opacity = "0";
+      n.style.transform = wipe ? "translate3d(0,26px,0)" : "translate3d(0,14px,0)";
+      n.style.willChange = "opacity, transform";
+      n.style.transition = wipe
+        ? "opacity 900ms cubic-bezier(.22,1,.36,1), transform 900ms cubic-bezier(.22,1,.36,1)"
+        : "opacity 700ms cubic-bezier(.22,1,.36,1), transform 700ms cubic-bezier(.22,1,.36,1)";
+    });
+    const safety = setTimeout(() => nodes.forEach(clear), 2600);
+
+    this.io = new IntersectionObserver((entries) => {
+      const hits = entries.filter((e) => e.isIntersecting)
+        .map((e) => e.target)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      hits.forEach((el, i) => {
+        el.style.transitionDelay = Math.min(i, 5) * 70 + "ms";
+        el.style.opacity = "1";
+        el.style.transform = "translate3d(0,0,0)";
+        const done = () => { el.style.willChange = "auto"; el.removeEventListener("transitionend", done); };
+        el.addEventListener("transitionend", done);
+        this.io.unobserve(el);
+      });
+      if (!nodes.some((n) => n.style.opacity === "0")) clearTimeout(safety);
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.06 });
+    nodes.forEach((el) => this.io.observe(el));
+  }
+
+  onSubmit = (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const endpoint = (this.props.formEndpoint || "").trim();
+    if (endpoint) {
+      fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: f.name.value, email: f.email.value, organisation: f.organisation.value, message: f.message.value })
+      }).catch(() => {});
+      this.setState({ sent: true }); f.reset(); return;
+    }
+    const body = "Name: " + f.name.value + "\nEmail: " + f.email.value + "\nBusiness: " + f.organisation.value + "\n\n" + f.message.value;
+    window.location.href = "mailto:contact@mywafito.com?subject=" +
+      encodeURIComponent("Enquiry from " + (f.name.value || "the website")) + "&body=" + encodeURIComponent(body);
+    this.setState({ sent: true });
+  };
+
+  renderVals() {
+    return {
+      rootRef: this.rootRef, lensRef: this.lensRef, clockRef: this.clockRef, dotRef: this.dotRef,
+      seamRef: this.seamRef, seamBarRef: this.seamBarRef, seamGripRef: this.seamGripRef, seamReadRef: this.seamReadRef,
+      mSecRef: this.mSecRef, mStageRef: this.mStageRef, mFrameRef: this.mFrameRef, mPortRef: this.mPortRef,
+      mChromeRef: this.mChromeRef,
+      readRef: this.readRef, noteRef: this.noteRef, railRef: this.railRef, headRef: this.headRef, panRef: this.panRef,
+      tick1Ref: this.tick1Ref, l1Ref: this.l1Ref, l2Ref: this.l2Ref,
+      b1Ref: this.b1Ref, b2Ref: this.b2Ref,
+      wireRef: this.wireRef, wireFillRef: this.wireFillRef, progRef: this.progRef, hudRef: this.hudRef, vpRef: this.vpRef,
+      seamLayers: this.seamLayers,
+      seamDown: this.seamDown,
+      seamKey: this.seamKey,
+      goPhone: this.goPhone,
+      goDesktop: this.goDesktop,
+      onSubmit: this.onSubmit,
+      submitLabel: this.state.sent ? "Message ready to send" : "Send enquiry",
+      formNote: this.state.sent
+        ? "If your mail client did not open, write to contact@mywafito.com directly."
+        : "Goes straight to contact@mywafito.com — no list, no newsletter, no sequence.",
+      showEngineering: this.props.showEngineering ?? true
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+/* Global layer: reset, page shell, and the few patterns that genuinely recur
+   across sections. Everything section-specific lives in a scoped <style> block
+   on its own component. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* No scroll hijacking anywhere on this site, but a native anchor jump landing
+     under the HUD is just a bug. scroll-padding keeps deep links clear of it. */
+  scroll-padding-bottom: calc(var(--hud-h) + 8px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* A safety net, not a licence: the definition of done still requires zero
+     horizontal overflow at every named breakpoint. */
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, p, figure, blockquote, dl, dd, ol, ul {
+  margin: 0;
+}
+
+ol, ul {
+  padding: 0;
+}
+
+img, picture, svg, video {
+  display: block;
+  max-width: 100%;
+}
+
+/* Border radius is 0 everywhere. Stated, not assumed. */
+button, input, textarea, select, img, video, fieldset {
+  border-radius: var(--radius);
+}
+
+input, textarea, button, select {
+  font: inherit;
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--a, #9184d9);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hi);
+}
+
+/* Pressed, not just hovered — a link that only reacts to a cursor gives touch
+   users nothing at all until the page has already changed. */
+a:active {
+  color: var(--accent-hi);
+}
+
+a[href^='#'] {
+  transition: color 200ms var(--e-rise);
+}
+
+/* A link sitting inside a run of prose is distinguished from the text around it
+   by colour alone, and accent-on-body-copy is only 1.11:1 against it — well
+   under the 3:1 WCAG asks for when colour is the only cue. Standalone links
+   (the contact table, the footer, the HUD) are not in a text block and keep the
+   undecorated treatment the design specifies. */
+p a,
+li a,
+.prose-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+/* Spec: do not remove. */
+:focus-visible {
+  outline: 1px solid var(--a, #9184d9);
+  outline-offset: 4px;
+}
+
+/* --- page shell -------------------------------------------------------- */
+
+/* Sits above the fixed lens layer and clears the fixed HUD. */
+.shell {
+  position: relative;
+  z-index: 1;
+  padding-bottom: var(--hud-h);
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-inline: var(--pad-inline);
+}
+
+.section {
+  border-top: 1px solid var(--hairline);
+}
+
+.section--alt {
+  background: var(--bg-alt);
+}
+
+
+.section__inner {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: var(--pad-block) var(--pad-inline);
+}
+
+/* The recurring two-column split. Collapses to one column at 900px, together
+   with the record rows and the sticky column in Exhibit 03. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  gap: var(--split-gap);
+}
+
+/* --- shared type patterns ---------------------------------------------- */
+
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: var(--t-eyebrow);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--a, #9184d9);
+}
+
+.eyebrow--muted {
+  color: var(--muted);
+}
+
+.h2 {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: var(--t-h2);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.lead {
+  font-size: var(--t-lead);
+  line-height: 1.65;
+  color: var(--fg-3);
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+/* Outlined numerals: transparent fill, 1px stroke. Accent for the exhibits,
+   ghost white for the record. */
+.numeral {
+  font-family: var(--f-display);
+  font-weight: 250;
+  font-size: var(--t-numeral-exhibit);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--stroke-accent);
+}
+
+.numeral--record {
+  font-size: var(--t-numeral-record);
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  -webkit-text-stroke: 1px var(--stroke-ghost);
+}
+
+/* --- hairline grid -----------------------------------------------------
+   Borders live on the ITEMS, never on a container background showing through
+   gaps: with the gap trick an unfilled cell paints the divider colour and
+   reads as a hole in the grid. */
+.h-grid {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.h-grid > * {
+  border-bottom: 1px solid var(--hairline);
+  border-inline-start: 1px solid var(--hairline);
+  margin-inline-start: -1px;
+}
+
+/* --- details / FAQ ------------------------------------------------------ */
+
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The bare `+` rotates into an `x` on open. */
+summary .plus {
+  transition: transform 320ms var(--e-rise), color 320ms linear;
+}
+
+details[open] summary .plus {
+  transform: rotate(45deg);
+}
+
+details[open] > *:not(summary) {
+  animation: faq-in var(--d-faq) var(--e-rise) both;
+}
+
+@keyframes faq-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- reveal on scroll ---------------------------------------------------
+   The hidden start state is CSS gated on html.js, not inline styles written by
+   script: a deferred module can run after first paint, so hiding from JS makes
+   the visitor watch content appear, vanish, then animate back in.
+
+   `.reveal-all` is the safety net. It is scheduled by the same tiny head script
+   that adds `.js`, so it fires even if the module that would normally reveal
+   things fails to load or throws — content can never be left invisible. */
+.js [data-rise],
+.js [data-wipe] {
+  opacity: 0;
+}
+
+.js [data-rise] {
+  transform: translate3d(0, 14px, 0);
+  transition: opacity var(--d-rise) var(--e-rise), transform var(--d-rise) var(--e-rise);
+}
+
+.js [data-wipe] {
+  transform: translate3d(0, 26px, 0);
+  transition: opacity var(--d-wipe) var(--e-rise), transform var(--d-wipe) var(--e-rise);
+}
+
+.js [data-rise].is-in,
+.js [data-wipe].is-in,
+.js.reveal-all [data-rise],
+.js.reveal-all [data-wipe] {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- live status -------------------------------------------------------- */
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
+}
+
+[data-live] {
+  animation: pulse-live 2.4s var(--e-pulse) infinite;
+}
+
+/* --- responsive collapses ----------------------------------------------
+   820px: the HUD sheds its labels and keeps ticks + the CTA.
+   900px: every two-column split becomes one column — including the sticky
+   column in Exhibit 03, which has nothing to hold beside it once stacked and
+   would otherwise float over the list and the section after it. */
+@media (max-width: 820px) {
+  [data-hud-labels] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .split,
+  [data-rec],
+  [data-split] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  [data-stick] {
+    position: static !important;
+    top: auto !important;
+  }
+}
+
+/* --- reduced motion -----------------------------------------------------
+   Reveals land at their final state, the live pulse and lens drift stop, and
+   every transition collapses. The JS honours the same query: the seam opens at
+   50% with no hint, and the counters jump to their final values. */
+@media (prefers-reduced-motion: reduce) {
+  [data-rise],
+  [data-wipe] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  [data-live] {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

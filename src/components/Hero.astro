@@ -1,0 +1,203 @@
+---
+/**
+ * 1. Hero (#top)
+ *
+ * Full-height, centred. The only live thing here is the Salalah clock.
+ */
+import { asset } from '../lib/paths';
+---
+
+<section id="top" class="hero">
+  <div class="hero__inner">
+    <div class="hero__meta">
+      {/* Decorative: the brand name is the very next element, so an alt
+           here would just say "WafiTo WafiTo". */}
+      <img src={asset('img/wafito-mark.png')} alt="" width="17" height="17" />
+      <span class="hero__brand">WafiTo</span>
+      <span class="hero__rule"></span>
+      <span>Exhibit hall</span>
+      <span class="hero__slash">/</span>
+      <span>Salalah, Oman</span>
+    </div>
+
+    <h1 class="hero__h1">
+      <span data-wipe>Solutions built</span>
+      <span data-wipe>to fit</span>
+      <span data-wipe class="hero__accent">your needs.</span>
+    </h1>
+
+    <div data-split class="hero__split">
+      <div data-rise class="hero__status">
+        <div class="hero__statusrow">
+          <span data-live class="hero__dot"></span>
+          <span class="hero__place">Salalah</span>
+          <!-- Asia/Muscat is the correct IANA zone for Salalah; there is no
+               Salalah zone string. Do not "fix" this. -->
+          <span class="hero__clock" data-clock>—:—:—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__foot">
+      {/* The line that remains is now the only thing on this rule, so it is no
+          longer hidden on narrow screens — a bordered strip with nothing in it
+          would read as a rendering fault. */}
+      <span>Three exhibits · four engagements · one person answering</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+  }
+
+  .hero__inner {
+    width: 100%;
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: var(--pad-hero-top) var(--pad-inline) clamp(40px, 8vh, 80px);
+  }
+
+  .hero__meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-family: var(--f-mono);
+    font-size: var(--t-eyebrow);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: clamp(30px, 6vh, 60px);
+  }
+
+  .hero__meta img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+  }
+
+  .hero__brand {
+    color: var(--fg-3);
+  }
+
+  .hero__rule {
+    width: 40px;
+    height: 1px;
+    background: rgba(233, 233, 237, 0.2);
+    display: block;
+  }
+
+  .hero__slash {
+    color: var(--line-dim);
+  }
+
+  .hero__h1 {
+    font-family: var(--f-display);
+    font-weight: 250;
+    font-size: var(--t-hero);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    margin: 0 0 clamp(28px, 5vh, 54px);
+  }
+
+  .hero__h1 span {
+    display: block;
+  }
+
+  .hero__accent {
+    font-weight: 600;
+    color: var(--a, #9184d9);
+  }
+
+  .hero__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: clamp(24px, 5vw, 70px);
+    align-items: end;
+  }
+
+  .hero__status {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: grid;
+    gap: 9px;
+  }
+
+  .hero__statusrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .hero__dot {
+    width: 6px;
+    height: 6px;
+    background: var(--live-dot);
+    display: block;
+  }
+
+  .hero__place {
+    color: var(--live-label);
+  }
+
+  .hero__clock {
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .hero__foot {
+    margin-top: clamp(44px, 9vh, 96px);
+    border-top: 1px solid var(--hairline);
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-family: var(--f-mono);
+    font-size: var(--t-eyebrow);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero__next {
+    color: var(--fg-3);
+  }
+</style>
+
+<script>
+  // The Salalah clock. Asia/Muscat is the correct IANA zone — no Salalah zone
+  // string exists. en-GB + hour12:false gives the 24-hour HH:MM:SS the design
+  // shows; tabular-nums stops the row twitching as digits change.
+  const el = document.querySelector<HTMLElement>('[data-clock]');
+
+  if (el) {
+    const tick = () => {
+      try {
+        el.textContent = new Date().toLocaleTimeString('en-GB', {
+          timeZone: 'Asia/Muscat',
+          hour12: false,
+        });
+      } catch {
+        // A runtime without full ICU data would throw on the timeZone option.
+        // Local time is wrong but readable; a frozen em-dash placeholder is not.
+        el.textContent = new Date().toLocaleTimeString();
+      }
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    // Nothing unmounts on a static page, but a bfcache restore should not
+    // accumulate a second interval.
+    addEventListener('pagehide', () => clearInterval(timer), { once: true });
+  }
+</script>

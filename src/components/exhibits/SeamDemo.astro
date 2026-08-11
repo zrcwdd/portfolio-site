@@ -1,0 +1,245 @@
+---
+/**
+ * The demo site inside Exhibit 01, rendered twice — once LTR in Inter, once
+ * RTL in IBM Plex Sans Arabic. Same component, same classes, same widths: the
+ * only inputs that differ are `dir`, `lang`, the typeface and the copy.
+ *
+ * That is the whole argument. There is no mirrored stylesheet and no RTL
+ * override block anywhere in this file — every directional rule is written as a
+ * logical property (border-inline-end), so `dir="rtl"` on the wrapper flips the
+ * layout for free. If you ever find yourself adding a `[dir='rtl']` selector
+ * here, the exhibit has stopped being true.
+ *
+ * Layout is driven by CONTAINER queries, not media queries: the widget resizes
+ * inside the page, so the viewport is the wrong thing to measure.
+ */
+import type { SeamCopy } from '../../data/seam';
+
+interface Props {
+  copy: SeamCopy;
+  font: string;
+}
+
+const { copy, font } = Astro.props;
+---
+
+<div class="s-root" style={`font-family: ${font};`}>
+  <div class="s-top">
+    <span class="s-brand"><span class="s-mark"></span>{copy.brand}</span>
+
+    <span class="s-nav">
+      {copy.nav.map((n) => <span>{n}</span>)}
+      <span class="s-navcta">{copy.cta}</span>
+    </span>
+
+    <span class="s-burger" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+  </div>
+
+  <div class="s-hero">
+    <div>
+      <div class="s-kick">{copy.kick}</div>
+      <div class="s-h1">{copy.head}</div>
+      <div class="s-sub">{copy.sub}</div>
+      <span class="s-btn">{copy.cta}</span>
+    </div>
+    <div class="s-art"></div>
+  </div>
+
+  <div class="s-cards">
+    {
+      copy.cards.map((c) => (
+        <div class="s-card">
+          <div class="s-ct">{c.t}</div>
+          <div class="s-cb">{c.b}</div>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  /* cqw units throughout: every size is a function of the widget's own width,
+     so the demo reflows for real as the seam's container changes. */
+  .s-root {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background: var(--demo-paper);
+    color: var(--demo-ink);
+  }
+
+  .s-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: clamp(13px, 2cqw, 18px) clamp(16px, 3.8cqw, 34px);
+    border-bottom: 1px solid var(--demo-rule);
+  }
+
+  .s-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: clamp(13px, 1.8cqw, 16px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .s-mark {
+    width: clamp(12px, 1.7cqw, 15px);
+    height: clamp(12px, 1.7cqw, 15px);
+    background: var(--demo-ink);
+    display: block;
+    flex: none;
+  }
+
+  .s-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2.7cqw, 24px);
+    font-size: clamp(11px, 1.4cqw, 12.5px);
+    color: var(--demo-body);
+  }
+
+  .s-navcta {
+    border: 1px solid var(--demo-ink);
+    padding: 7px 15px;
+    color: var(--demo-ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .s-burger {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .s-burger span {
+    width: 18px;
+    height: 1.5px;
+    background: var(--demo-ink);
+    display: block;
+  }
+
+  .s-hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(20px, 3.8cqw, 34px);
+    align-items: start;
+    padding: clamp(20px, 3.8cqw, 34px);
+  }
+
+  /* Fixed height + ellipsis: the two scripts set this line at different widths,
+     and a wrapped kicker on one side alone would step every row below it. */
+  .s-kick {
+    font-family: var(--f-mono);
+    font-size: clamp(9px, 1.15cqw, 10px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--demo-mono);
+    margin-bottom: 14px;
+    height: 1.3em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .s-h1 {
+    font-size: clamp(26px, 4.7cqw, 42px);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    margin-bottom: 14px;
+    max-width: 15ch;
+  }
+
+  .s-sub {
+    font-size: clamp(12.5px, 1.6cqw, 14px);
+    line-height: 1.6;
+    color: var(--demo-body);
+    max-width: 40ch;
+    margin-bottom: 22px;
+  }
+
+  .s-btn {
+    display: inline-block;
+    background: var(--demo-ink);
+    color: var(--demo-paper);
+    font-size: clamp(11.5px, 1.45cqw, 13px);
+    font-weight: 500;
+    padding: 11px 22px;
+  }
+
+  /* One of the two specified gradients. */
+  .s-art {
+    aspect-ratio: 4 / 3;
+    background: var(--demo-art);
+  }
+
+  /* margin-top:auto pins the card row to the foot of the layer once JS has
+     equalised the two layers to a shared height. */
+  .s-cards {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--demo-rule);
+  }
+
+  /* THE logical property that makes the exhibit true: in RTL this divider
+     moves to the other edge with no second ruleset. */
+  .s-card {
+    padding: clamp(16px, 2.4cqw, 22px) clamp(16px, 3.8cqw, 34px);
+    border-inline-end: 1px solid var(--demo-rule);
+  }
+
+  .s-card:last-child {
+    border-inline-end: 0;
+  }
+
+  .s-ct {
+    font-size: clamp(12.5px, 1.6cqw, 14px);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .s-cb {
+    font-size: clamp(11.5px, 1.4cqw, 12.5px);
+    line-height: 1.55;
+    color: var(--demo-2);
+  }
+
+  /* The demo site's own breakpoint — read from the WIDGET's width, not the
+     viewport's. This is why container queries are load-bearing here. */
+  @container (max-width: 640px) {
+    .s-nav {
+      display: none;
+    }
+
+    .s-burger {
+      display: flex;
+    }
+
+    .s-hero,
+    .s-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .s-art {
+      display: none;
+    }
+
+    .s-card {
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--demo-rule);
+    }
+
+    .s-card:last-child {
+      border-bottom: 0;
+    }
+  }
+</style>

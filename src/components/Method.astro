@@ -1,0 +1,255 @@
+---
+/**
+ * 6. The method (#method)
+ *
+ * Eight steps in a hairline grid, then the FAQ. The `+` glyph rotates 45° into
+ * an × on open — the rule for that lives in global.css so it applies to every
+ * <details> on the page.
+ */
+
+const steps = [
+  {
+    n: '01',
+    t: 'Discovery',
+    b: 'Your business, objectives, users and what success looks like — before any solution is proposed.',
+  },
+  {
+    n: '02',
+    t: 'Requirements',
+    b: 'Scope, content, integrations, constraints and the platform decision, written down so nothing is assumed.',
+  },
+  {
+    n: '03',
+    t: 'Proposal',
+    b: 'A quotation built for your engagement specifically — scope, complexity, integrations, outcomes.',
+  },
+  {
+    n: '04',
+    t: 'Design',
+    b: 'Structure first, then interface — at every breakpoint, reviewed with you before production code exists.',
+  },
+  {
+    n: '05',
+    t: 'Development',
+    b: 'Responsive, accessible and fast on the platform the requirements chose. Performance is a build decision.',
+  },
+  {
+    n: '06',
+    t: 'Review',
+    b: 'You see it on real devices. We test, correct and refine until it is right rather than merely finished.',
+  },
+  {
+    n: '07',
+    t: 'Launch',
+    b: 'Hosting, DNS, SSL, email and deployment handled by us. Exhibit 03, executed.',
+  },
+  {
+    n: '08',
+    t: 'Ongoing care',
+    b: 'Launch is the beginning. Improvements, maintenance, new features and guidance as you grow.',
+  },
+];
+
+const faqs: { q: string; a: string; list?: string[] }[] = [
+  {
+    q: 'How are projects quoted?',
+    a: 'Individually — scope, complexity, technical requirements, integrations and expected outcomes. There are no one-size-fits-all packages, and we will not quote a number before we understand what you need.',
+  },
+  {
+    q: 'What do you need from me to begin?',
+    a: '',
+    list: [
+      'A brief description of your business',
+      'Your objectives and target audience',
+      'Existing branding or design assets, if you have them',
+      'Any content, imagery or documentation you want included',
+      'Access to your domain or hosting, if these already exist',
+    ],
+  },
+  {
+    q: 'Who owns the final product?',
+    a: 'You do. On completion, ownership of the delivered website and project assets transfers to you, unless something different is agreed in writing before development begins.',
+  },
+  {
+    q: 'What happens after launch?',
+    a: 'We remain available for improvements, maintenance, new features, performance work and technical guidance as your business evolves — and the person who built it is the person who answers.',
+  },
+];
+---
+
+<section id="method" class="section section--alt">
+  <div class="section__inner">
+    <div data-split class="split method__head">
+      <div class="eyebrow">The method</div>
+      <div>
+        <h2 data-rise class="h2 method__h2">Clients don't buy websites. They buy a process.</h2>
+        <p data-rise class="lead method__lead">
+          Eight steps, in the order they happen. No packages, no per-page pricing, no handoffs.
+        </p>
+      </div>
+    </div>
+
+    <ol class="h-grid method__grid">
+      {
+        steps.map((s) => (
+          <li data-rise class="method__step">
+            <div class="method__n">{s.n}</div>
+            <div class="method__t">{s.t}</div>
+            <p class="method__b">{s.b}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div data-split class="split method__faq">
+      <div>
+        <div class="eyebrow method__faqlabel">Before you write</div>
+        <p class="method__faqintro">
+          Answered here so the first call can be about your business instead.
+        </p>
+      </div>
+
+      <div data-rise>
+        {
+          faqs.map((f, i) => (
+            <details class:list={['faq', { 'faq--last': i === faqs.length - 1 }]}>
+              <summary>
+                {f.q}
+                <span class="plus">+</span>
+              </summary>
+              {f.list ? (
+                <ul class="faq__list">
+                  {f.list.map((li) => (
+                    <li>{li}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="faq__body">{f.a}</p>
+              )}
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .method__head {
+    align-items: end;
+    margin-bottom: clamp(32px, 6vh, 60px);
+  }
+
+  .method__h2 {
+    max-width: 26ch;
+    margin-bottom: 16px;
+  }
+
+  .method__lead {
+    max-width: 56ch;
+  }
+
+  .method__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+  }
+
+  /* Each cell paints its own background so the hairlines on the items read as
+     a grid rather than as gaps in a coloured sheet. */
+  .method__step {
+    background: var(--bg-alt);
+    padding: 22px 24px 26px;
+  }
+
+  .method__n {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--a, #9184d9);
+    margin-bottom: 12px;
+  }
+
+  .method__t {
+    font-family: var(--f-display);
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    margin-bottom: 8px;
+  }
+
+  .method__b {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--fg-4);
+    margin: 0;
+  }
+
+  /* --- FAQ --------------------------------------------------------------- */
+  .method__faq {
+    align-items: start;
+    margin-top: clamp(46px, 8vh, 88px);
+  }
+
+  .method__faqlabel {
+    margin-bottom: 14px;
+  }
+
+  .method__faqintro {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--fg-4);
+    margin: 0;
+    max-width: 34ch;
+  }
+
+  .faq {
+    border-top: 1px solid var(--hairline);
+    padding: 18px 0;
+  }
+
+  .faq--last {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    font-family: var(--f-display);
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }
+
+  .faq summary .plus {
+    color: var(--a, #9184d9);
+    font-family: var(--f-mono);
+    font-size: 14px;
+  }
+
+  /* The whole row is the target, so the whole row answers the press. */
+  .faq summary:active {
+    color: var(--a, #9184d9);
+  }
+
+  .faq__body {
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: var(--fg-3);
+    margin: 13px 0 0;
+    max-width: 66ch;
+  }
+
+  .faq__list {
+    margin: 13px 0 0;
+    padding: 0 0 0 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--fg-3);
+  }
+</style>
