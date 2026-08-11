@@ -1,0 +1,12 @@
+# Keep GitHub's language stats honest.
+#
+# The design handoff is a specification and a prototype in a proprietary
+# template dialect — it is here for provenance, not as source, and counting its
+# 113 KB of markup made this look like an HTML project rather than the Astro and
+# TypeScript one it is.
+design/**            linguist-documentation
+docs/**              linguist-documentation
+
+# Generated, not authored.
+public/fonts.css     linguist-generated
+package-lock.json    linguist-generated
