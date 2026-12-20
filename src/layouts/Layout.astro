@@ -92,6 +92,9 @@ const preload = [
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 
     <script is:inline>
+      // Wrapped so nothing declared here becomes a global (`target` would
+      // otherwise be window.target).
+      (function () {
       // Blocking, and deliberately so: this runs before the body parses, so the
       // reveal start state is in place before the first paint. Doing it from a
       // deferred module instead lets the visitor see content, then see it
@@ -153,6 +156,7 @@ const preload = [
         var r = document.documentElement;
         if (!r.classList.contains('reveal-armed')) r.classList.add('reveal-all');
       }, 2600);
+      })();
     </script>
   </head>
 
