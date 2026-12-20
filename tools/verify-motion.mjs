@@ -296,6 +296,16 @@ try {
   await wait(bare, 1000);
   const opening = await bare.$eval('.hero__h1', (h) => [...h.children].map((l) => getComputedStyle(l).opacity).join());
   ok('phone: the headline shows even if no script ever loads', opening === '1,1,1', opening);
+  // Inline scripts are not requests, so the page above still ran them. This
+  // one has JavaScript switched off entirely.
+  const plain = await browser.newPage();
+  await plain.setJavaScriptEnabled(false);
+  await plain.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await plain.goto(URL, { waitUntil: 'load' });
+  const plainCut = await plain.$$eval('.rec__body', (t) => t.filter((e) => e.scrollHeight > e.clientHeight + 2).length);
+  const plainFacts = await plain.$$eval('.rec__facts', (f) => f.filter((e) => !e.offsetHeight).length);
+  ok('phone without JavaScript: no project text is cut or hidden', plainCut + plainFacts === 0, `${plainCut}, ${plainFacts}`);
+  await plain.close();
   ok('  and the Arabic fonts do not hold up the first screen', !asked.some((f) => /arabic/.test(f)));
   await bare.close();
   const order = await phone.$$eval('.rec', (recs) =>
@@ -320,6 +330,60 @@ try {
   ok('phone: detail is one tap away, status and limits always shown',
     !shut.facts && shut.note && shut.said === 'false' && opened.facts && opened.said === 'true' && opened.height > shut.height + 200);
   await phone.$eval('[data-rec-more]', (b) => b.click());
+
+  // Any text on the page that is cut must have its own button right under it.
+  const reader = await browser.newPage();
+  const strays = [];
+  const stuck = [];
+  let folded = 0;
+  for (const width of [320, 360, 390, 430, 768]) {
+    await reader.setViewport({ width, height: 844, isMobile: true, hasTouch: true });
+    await reader.goto(URL, { waitUntil: 'load' });
+    await reader.evaluate(() => document.fonts.ready.then(() => true));
+    await wait(reader, 100);
+    const cut = await reader.$$eval('main p, main dd', (all) =>
+      all
+        .filter((e) => /hidden|clip/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 2 && !e.closest('[aria-hidden="true"], [data-seam], [data-rig-stage]'))
+        .map((e) => {
+          const b = e.nextElementSibling?.matches('[data-fold-btn]') ? e.nextElementSibling.getBoundingClientRect() : null;
+          return { text: e.innerText.slice(0, 30), near: !!b && b.height >= 44 && b.top - e.getBoundingClientRect().bottom < 12 };
+        })
+    );
+    folded += cut.length;
+    strays.push(...cut.filter((c) => !c.near).map((c) => `${width}: ${c.text}`));
+    // As a reader would: scroll to the button, then tap it.
+    for (const b of await reader.$$('[data-fold="shut"] [data-fold-btn]')) {
+      await b.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await b.tap();
+    }
+    const left = await reader.$$eval('.rec__body', (t) => t.filter((e) => e.scrollHeight > e.clientHeight + 2).map((e) => e.id));
+    stuck.push(...left.map((id) => `${width}: ${id}`));
+  }
+  ok('phone: every shortened text has its own button right under it', folded > 0 && !strays.length, strays.join() || `${folded} texts over five widths`);
+  ok('  and one tap shows all of it', !stuck.length, stuck.join());
+  await reader.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await reader.goto(URL, { waitUntil: 'load' });
+  const opener = await reader.$('[data-fold="shut"] .rec__body');
+  await opener.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await opener.tap();
+  ok('  tapping the text itself works too', (await reader.$$('[data-fold="open"]')).length === 1);
+  const closed = await reader.evaluate(() => {
+    const el = document.querySelector('[data-fold="open"]');
+    if (!el) return ['never opened', -1];
+    const button = el.querySelector('button');
+    scrollTo({ top: button.getBoundingClientRect().top + scrollY - 300, behavior: 'instant' });
+    button.click();
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([el.dataset.fold, Math.round(el.getBoundingClientRect().top)]))));
+  });
+  ok('  and closing it keeps the reader there', closed[0] === 'shut' && closed[1] >= 0 && closed[1] < 600, closed.join());
+  await reader.setViewport({ width: 1440, height: 900 });
+  await reader.goto(URL, { waitUntil: 'load' });
+  const whole = await reader.$$eval('.rec__col', (c) => c.every((e) => {
+    const t = e.querySelector('.rec__body');
+    return t.scrollHeight <= t.clientHeight + 2 && !e.querySelector('button').offsetHeight;
+  }));
+  ok('desktop: no text is shortened', whole);
+  await reader.close();
 
   const divider = () => phone.$eval('[data-compare-grip]', (g) => Number(g.getAttribute('aria-valuenow')));
   await place('[data-compare]', 0.85);

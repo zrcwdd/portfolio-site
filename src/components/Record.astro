@@ -9,9 +9,10 @@
  * the markup next), and every record shows exactly one status — so "publicly
  * reachable" can never quietly read as "deployed and maintained by me".
  *
- * On a phone each record opens with its name and its picture. The long text is
- * shortened and the facts table folded behind one button; the status and the
- * note on limits always stay in view. Without script nothing is folded.
+ * On a phone each record opens with its name and its picture. Each long text is
+ * shortened with its own "Read more" directly under it, and the facts table has
+ * a button of its own; the status and the note on limits always stay in view.
+ * The script does the folding, so text is never cut without a way to open it.
  */
 import { featured } from '../data/records';
 import ImageSlot from './ImageSlot.astro';
@@ -87,15 +88,26 @@ import ReelWall from './ReelWall.astro';
 
           <div data-split class="rec__cols">
             {r.labels.map((label, c) => (
-              <div>
+              <div class="rec__col" data-fold>
                 <div class="rec__label">{label}</div>
-                <p class="rec__body">{r.columns[c]}</p>
+                <p class="rec__body" id={`text-${r.n}-${c}`}>{r.columns[c]}</p>
+                <button
+                  type="button"
+                  class="rec__read"
+                  data-fold-btn
+                  data-about={`${label}, ${r.client}`}
+                  aria-expanded="false"
+                  aria-controls={`text-${r.n}-${c}`}
+                >
+                  <span data-fold-label>Read more</span>
+                  <span class="rec__plus" aria-hidden="true">+</span>
+                </button>
               </div>
             ))}
           </div>
 
           <button type="button" class="rec__more" data-rec-more aria-expanded="false" aria-controls={`facts-${r.n}`}>
-            <span data-rec-more-label>Read the detail</span>
+            <span>Project facts</span>
             <span class="rec__plus" aria-hidden="true">+</span>
           </button>
 
@@ -124,13 +136,65 @@ import ReelWall from './ReelWall.astro';
 </section>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('[data-rec-more]').forEach((button) => {
+  const work = document.getElementById('work')!;
+
+  /* Facts table. */
+  work.querySelectorAll<HTMLButtonElement>('[data-rec-more]').forEach((button) => {
     button.addEventListener('click', () => {
       const open = button.closest('.rec')!.classList.toggle('is-open');
       button.setAttribute('aria-expanded', String(open));
-      button.querySelector('[data-rec-more-label]')!.textContent = open ? 'Show less' : 'Read the detail';
     });
   });
+
+  work.dataset.folds = '';
+
+  /* Long texts. data-fold is 'shut' or 'open' once the visitor can act on it,
+     and 'whole' where shortening would hide too little to be worth a tap. */
+  const folds = [...work.querySelectorAll<HTMLElement>('[data-fold]')].map((el) => ({
+    el,
+    text: el.querySelector<HTMLElement>('.rec__body')!,
+    button: el.querySelector<HTMLButtonElement>('[data-fold-btn]')!,
+  }));
+  type Fold = (typeof folds)[number];
+
+  const set = ({ el, button }: Fold, open: boolean) => {
+    const word = open ? 'Show less' : 'Read more';
+    el.dataset.fold = open ? 'open' : 'shut';
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', `${word}: ${button.dataset.about}`);
+    button.querySelector('[data-fold-label]')!.textContent = word;
+  };
+
+  const measure = () => {
+    const waiting = folds.filter(({ el }) => el.dataset.fold !== 'open');
+    waiting.forEach((f) => set(f, false));
+    const hidden = waiting.map(({ text }) => text.scrollHeight - text.clientHeight);
+    waiting.forEach(({ el }, i) => {
+      if (hidden[i] < 60) el.dataset.fold = 'whole'; // about two lines
+    });
+  };
+
+  folds.forEach((f) => {
+    f.button.addEventListener('click', () => {
+      const open = f.el.dataset.fold !== 'open';
+      set(f, open);
+      // Closing a long text would otherwise leave the reader far below it.
+      if (!open && f.el.getBoundingClientRect().top < 0) f.el.scrollIntoView({ block: 'start' });
+    });
+    // Tapping the shortened text opens it too. Only the button closes it, so
+    // selecting a sentence does not fold the text away.
+    f.text.addEventListener('click', () => {
+      if (f.el.dataset.fold === 'shut' && f.button.offsetHeight) set(f, true);
+    });
+  });
+
+  let width = 0;
+  new ResizeObserver(() => {
+    if (work.clientWidth === width) return;
+    width = work.clientWidth;
+    measure();
+  }).observe(work);
+  document.fonts.ready.then(measure);
 </script>
 
 <style>
@@ -358,7 +422,8 @@ import ReelWall from './ReelWall.astro';
     margin-inline-end: 7px;
   }
 
-  .rec__more {
+  .rec__more,
+  .rec__read {
     display: none;
   }
 
@@ -430,7 +495,7 @@ import ReelWall from './ReelWall.astro';
       font-size: 15.5px;
     }
 
-    :global(.js) .rec__more {
+    #work[data-folds] .rec__more {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -450,11 +515,36 @@ import ReelWall from './ReelWall.astro';
       transition: transform 320ms var(--e-rise);
     }
 
-    .rec.is-open .rec__plus {
+    .rec.is-open .rec__more .rec__plus {
       transform: rotate(45deg);
     }
 
-    :global(.js) .rec:not(.is-open) .rec__body {
+    .rec__col {
+      scroll-margin-top: 24px;
+    }
+
+    .rec__col[data-fold='shut'] .rec__read,
+    .rec__col[data-fold='open'] .rec__read {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 16px 0 0;
+      background: none;
+      border: 0;
+      color: var(--a, #9184d9);
+      font-size: 15.5px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .rec__col[data-fold='open'] .rec__plus {
+      transform: rotate(45deg);
+    }
+
+    .rec__col[data-fold='shut'] .rec__body {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 4;
@@ -462,8 +552,8 @@ import ReelWall from './ReelWall.astro';
       overflow: hidden;
     }
 
-    :global(.js) .rec:not(.is-open) .rec__facts,
-    :global(.js) .rec:not(.is-open) .rec__tools {
+    #work[data-folds] .rec:not(.is-open) .rec__facts,
+    #work[data-folds] .rec:not(.is-open) .rec__tools {
       display: none;
     }
   }
