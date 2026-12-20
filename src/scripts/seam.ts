@@ -84,6 +84,7 @@ export function initSeam(): void {
         e.style.height = `${tallest}px`;
       });
     };
+    equalise('.s-h1');
     equalise('.s-sub');
     equalise('.s-cards');
 
@@ -94,8 +95,10 @@ export function initSeam(): void {
     inners.forEach((i) => {
       if (i) i.style.height = `${h}px`;
     });
+    // The layer clips, and its child is the part that is scaled: at the child's
+    // unscaled height it would cut the foot off the page on wide screens.
     layers.forEach((l) => {
-      l.style.height = `${h}px`;
+      l.style.height = `${Math.ceil(h * scale)}px`;
     });
     // The wrap is the scaled box, so it takes the scaled height.
     wrap!.style.height = `${Math.round(h * scale)}px`;
@@ -201,12 +204,12 @@ export function initSeam(): void {
 
   // The Arabic and Latin faces change every measurement in here when they swap
   // in, so measure again once they have.
-  document.fonts?.ready
-    .then(() => {
-      layout();
-      setSeam(seam);
-    })
-    .catch(() => {});
+  const remeasure = () => {
+    layout();
+    setSeam(seam);
+  };
+  document.fonts?.ready.then(remeasure).catch(() => {});
+  document.fonts?.addEventListener('loadingdone', remeasure); // the Arabic ones come later
 
   /* --- first paint ------------------------------------------------------- */
 

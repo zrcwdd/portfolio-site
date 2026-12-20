@@ -2,29 +2,46 @@
 /**
  * 5. The record (#work)
  *
- * Four engagements. Every unconfirmed figure renders as an em dash in
- * --muted-2 — see src/data/records.ts. That rule is the reason to trust
- * anything else on the page, so it is enforced by the data shape (null) rather
- * than left to whoever edits the markup next.
+ * Full case studies. The compact entries live in Minor.astro.
+ *
+ * Two data-enforced rules carry the page's credibility. An unconfirmed figure
+ * renders as an em dash in --muted-2 (enforced by `null`, not by whoever edits
+ * the markup next), and every record shows exactly one status — so "publicly
+ * reachable" can never quietly read as "deployed and maintained by me".
+ *
+ * On a phone each record opens with its name and its picture. The long text is
+ * shortened and the facts table folded behind one button; the status and the
+ * note on limits always stay in view. Without script nothing is folded.
  */
-import { records } from '../data/records';
+import { featured } from '../data/records';
 import ImageSlot from './ImageSlot.astro';
+import Compare from './Compare.astro';
+import JourneyMark from './JourneyMark.astro';
+import FilmStrip from './FilmStrip.astro';
+import SiteScreen from './SiteScreen.astro';
+import ReelWall from './ReelWall.astro';
 ---
 
 <section id="work" class="section">
   {
-    records.map((r, i) => (
+    featured.map((r, i) => (
       <article
         data-rec
+        id={`r-${r.n}`}
+        data-mood={r.mood}
+        data-swell={r.swell}
         class:list={[
           'rec',
-          { 'rec--first': i === 0, 'rec--last': i === records.length - 1 },
+          { 'rec--last': i === featured.length - 1 },
         ]}
       >
-        <div>
+        <div class="rec__head">
           <div class="numeral numeral--record rec__numeral">{r.n}</div>
           <div class="rec__category">{r.category}</div>
+          <div class="rec__status" data-status={r.status}>{r.status}</div>
+        </div>
 
+        <div class="rec__facts" id={`facts-${r.n}`}>
           <dl class="rec__spec">
             {r.spec.map((row) => (
               <>
@@ -38,36 +55,31 @@ import ImageSlot from './ImageSlot.astro';
           {r.asideNote && <p class="rec__aside">{r.asideNote}</p>}
         </div>
 
-        <div>
-          <h3 class="rec__client">{r.client}</h3>
+        <div class="rec__main">
+          <h3
+            class="rec__client"
+            lang={r.clientLang}
+            dir={r.clientLang === 'ar' ? 'rtl' : undefined}
+          >
+            {r.client}
+          </h3>
           <p class="rec__subtitle">{r.subtitle}</p>
 
           {
             r.slots.length > 0 && (
-              <div data-wipe class="rec__media">
-                {/* First image leads at full width; anything after it shares a
-                    row. No empty boxes: a reserved slot with nothing in it was
-                    useful while we were waiting for files, and is just a hole
-                    once we are not. */}
-                <ImageSlot ratio={r.slots[0].ratio} alt={r.slots[0].alt} img={r.slots[0].img} />
-                {r.slots.length > 1 && (
-                  <div
-                    class="rec__media2"
-                    style={`grid-template-columns: repeat(${r.slots.length - 1}, minmax(0, 1fr));`}
-                  >
-                    {r.slots.slice(1).map((sl) => (
-                      <ImageSlot
-                        ratio={sl.ratio}
-                        alt={sl.alt}
-                        img={sl.img}
-                        sizes={
-                          r.slots.length - 1 > 1
-                            ? '(min-width: 900px) 370px, calc(50vw - 21px)'
-                            : '(min-width: 900px) 740px, calc(100vw - 40px)'
-                        }
-                      />
-                    ))}
-                  </div>
+              <div data-wipe class:list={['rec__media', { 'rec__media--single': !r.media }]}>
+                {r.media === 'compare' && r.sides && (
+                  <Compare slots={[r.slots[0], r.slots[1]]} names={r.sides} />
+                )}
+                {r.media === 'film' && (
+                  <>
+                    <JourneyMark alt={r.slots[0].alt} />
+                    <FilmStrip slots={r.slots.slice(1)} label={`${r.client}: the process`} />
+                  </>
+                )}
+                {r.media === 'site' && r.href && <SiteScreen alt={r.slots[0].alt} href={r.href} />}
+                {!r.media && (
+                  <ImageSlot ratio={r.slots[0].ratio} alt={r.slots[0].alt} img={r.slots[0].img} />
                 )}
               </div>
             )
@@ -82,18 +94,44 @@ import ImageSlot from './ImageSlot.astro';
             ))}
           </div>
 
+          <button type="button" class="rec__more" data-rec-more aria-expanded="false" aria-controls={`facts-${r.n}`}>
+            <span data-rec-more-label>Read the detail</span>
+            <span class="rec__plus" aria-hidden="true">+</span>
+          </button>
+
           <div class="rec__chips">
             {r.chips.map((c) => (
               <span>{c}</span>
             ))}
           </div>
 
+          {/* Capabilities and tools are different claims: one is what the work
+              demonstrates, the other is what it was made with. Collapsing them
+              into one row reads as a skills dump. */}
+          {r.tools && r.tools.length > 0 && (
+            <p class="rec__tools">
+              <span class="rec__toolslabel">Built with</span> {r.tools.join(' · ')}
+            </p>
+          )}
+
           {r.footnote && <p class="rec__footnote">{r.footnote}</p>}
         </div>
+
+        {r.reels && <ReelWall />}
       </article>
     ))
   }
 </section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-rec-more]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const open = button.closest('.rec')!.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', String(open));
+      button.querySelector('[data-rec-more-label]')!.textContent = open ? 'Show less' : 'Read the detail';
+    });
+  });
+</script>
 
 <style>
   .rec {
@@ -103,13 +141,32 @@ import ImageSlot from './ImageSlot.astro';
     border-top: 1px solid var(--hairline);
     display: grid;
     grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 64px);
+    grid-template-areas: 'head main' 'facts main';
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(28px, 5vw, 64px);
     align-items: start;
   }
 
-  /* The section supplies the rule above the first record; a second one here
-     would print a double hairline. */
-  .rec--first {
+  .rec__head {
+    grid-area: head;
+    margin-bottom: 16px;
+  }
+
+  .rec__facts {
+    grid-area: facts;
+  }
+
+  .rec__main {
+    grid-area: main;
+    min-width: 0;
+  }
+
+  .rec > :global(.reels) {
+    margin-top: clamp(28px, 5vw, 64px);
+  }
+
+  /* The section draws the rule above the first record. */
+  .rec:first-of-type {
     border-top: 0;
     padding-top: var(--pad-block);
   }
@@ -183,6 +240,13 @@ import ImageSlot from './ImageSlot.astro';
     margin: 0 0 10px;
   }
 
+  .rec__client[lang='ar'] {
+    font-family: var(--f-arabic);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
   .rec__subtitle {
     font-family: var(--f-mono);
     font-size: 11px;
@@ -196,12 +260,19 @@ import ImageSlot from './ImageSlot.astro';
     margin-bottom: 26px;
   }
 
-  /* 1px gap, so the three frames read as one plate rather than three cards. */
-  /* Columns are set inline from however many images there actually are. */
-  .rec__media2 {
-    display: grid;
-    gap: 1px;
-    margin-top: 1px;
+  .rec__media > :global(.film) {
+    margin-top: 12px;
+  }
+
+  /* A single screenshot settles into its frame as it arrives. */
+  :global(.js) .rec__media--single :global(img) {
+    transform: scale(1.08);
+    transition: transform 1600ms var(--e-rise);
+  }
+
+  :global(.js) .rec__media--single:global(.is-in) :global(img),
+  :global(.js.reveal-all) .rec__media--single :global(img) {
+    transform: none;
   }
 
   .rec__cols {
@@ -243,12 +314,184 @@ import ImageSlot from './ImageSlot.astro';
     padding: 5px 9px;
   }
 
+  /* Carries limits, permissions and anything that would otherwise be implied
+     by omission, so it has to be genuinely readable: sentence case, body face,
+     and --fg-4 rather than --muted-2, which sits under 3:1. The rule is a
+     logical property so it mirrors with direction for free. */
   .rec__footnote {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--fg-4);
+    margin: 20px 0 0;
+    padding-inline-start: 13px;
+    border-inline-start: 1px solid var(--hairline-strong);
+    max-width: 64ch;
+  }
+
+  /* Every record shows one. Deliberately not colour-coded: there is no green
+     tick and no red cross on this page, and the words carry the meaning. */
+  .rec__status {
+    display: inline-block;
+    margin-top: 11px;
+    border: 1px solid var(--hairline-strong);
+    padding: 5px 9px;
     font-family: var(--f-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--muted-2);
-    margin: 18px 0 0;
+    color: var(--fg-2);
+  }
+
+  .rec__tools {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    line-height: 1.7;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 12px 0 0;
+  }
+
+  .rec__toolslabel {
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    margin-inline-end: 7px;
+  }
+
+  .rec__more {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .rec {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    /* Its children join the record's own column, so the facts can sit between
+       the text and the labels without being written twice. */
+    .rec__main {
+      display: contents;
+    }
+
+    .rec__head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 18px;
+    }
+
+    .rec__head > * {
+      margin: 0;
+    }
+
+    .rec__numeral {
+      font-size: 46px;
+    }
+
+    .rec__media,
+    .rec > :global(.reels) {
+      order: 1;
+    }
+
+    .rec > :global(.reels) {
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    .rec__cols {
+      order: 2;
+    }
+
+    .rec__more {
+      order: 3;
+    }
+
+    .rec__facts {
+      order: 4;
+      margin-top: 20px;
+    }
+
+    .rec__chips {
+      order: 5;
+    }
+
+    .rec__tools {
+      order: 6;
+    }
+
+    .rec__footnote {
+      order: 7;
+    }
+
+    .rec__body {
+      font-size: 15.5px;
+    }
+
+    :global(.js) .rec__more {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      margin-top: 18px;
+      padding: 0 16px;
+      background: var(--bg);
+      border: 1px solid var(--hairline-strong);
+      color: var(--fg);
+      font-size: 14.5px;
+      cursor: pointer;
+    }
+
+    .rec__plus {
+      font-size: 20px;
+      color: var(--a, #9184d9);
+      transition: transform 320ms var(--e-rise);
+    }
+
+    .rec.is-open .rec__plus {
+      transform: rotate(45deg);
+    }
+
+    :global(.js) .rec:not(.is-open) .rec__body {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      overflow: hidden;
+    }
+
+    :global(.js) .rec:not(.is-open) .rec__facts,
+    :global(.js) .rec:not(.is-open) .rec__tools {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .rec__category,
+    .rec__label,
+    .rec__status,
+    .rec__chips {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .rec__subtitle,
+    .rec__spec,
+    .rec__tools,
+    .rec__aside {
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .rec__subtitle {
+      line-height: 1.5;
+      color: var(--fg-4);
+    }
+
+    .rec__footnote {
+      font-size: 13.5px;
+    }
   }
 </style>

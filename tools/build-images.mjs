@@ -34,6 +34,35 @@ const OUT = join(ROOT, 'public', 'img', 'work');
  */
 const SOURCES = {
   'rainbreeze-home': { file: 'Rainbreeze.png' },
+  // The Arabic and English homepages of the same build, cropped from the design
+  // environment. Shown as a pair: the RTL claim in the case study is that the
+  // Arabic layout is mirrored rather than translated, and one capture alone
+  // cannot show that.
+  // sahalgs.com, captured from the live site at full page height. The light and
+  // dark captures have the same layout, so one can be wiped over the other.
+  'sahal-site-desk-light': { file: 'sahal-site-desk-light.png' },
+  'sahal-site-desk-dark': { file: 'sahal-site-desk-dark.png' },
+  'sahal-site-phone-light': { file: 'sahal-site-phone-light.png' },
+  'sahal-site-phone-dark': { file: 'sahal-site-phone-dark.png' },
+  // Sahal brand case study. Supplied as a prepared asset pack at 2400 px with
+  // its own alt text and captions — see the logo case study PDF. Line art on a
+  // flat ground, so it survives the AVIF/WebP ladder well.
+  // The ebook's own product page, captured from the live site at 2x.
+  'wtpw-home': { file: 'wtpw-home.png' },
+  // The sales page in both themes, for the light/dark divider.
+  'wtpw-light': { file: 'wtpw-light.png' },
+  'wtpw-dark': { file: 'wtpw-dark.png' },
+  // The photograph from Rain Breeze's home page, for Exhibit 01.
+  'rainbreeze-hero': { file: 'rb-hero.jpg' },
+  'sahal-01-hero': { file: 'sahal-01-hero.png' },
+  'sahal-02-evolution': { file: 'sahal-02-evolution.png' },
+  'sahal-03-wordmark-construction': { file: 'sahal-03-wordmark-construction.png' },
+  'sahal-04-vehicle-icons': { file: 'sahal-04-vehicle-icons.png' },
+  'sahal-05-lockup-specs': { file: 'sahal-05-lockup-specs.png' },
+  'sahal-06-palette': { file: 'sahal-06-palette.png' },
+  'sahal-07-sizes': { file: 'sahal-07-sizes.png' },
+  'rainbreeze-ar': { file: 'rainbreeze-ar.png' },
+  'rainbreeze-en': { file: 'rainbreeze-en.png' },
   'khutwa-landing': { file: 'Khutwa.png' },
   'khutwa-dark': { file: 'KhutwaDarkMode.png' },
   'wafito-home': { file: 'Wafito.png' },

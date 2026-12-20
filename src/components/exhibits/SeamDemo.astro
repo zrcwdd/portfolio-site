@@ -1,18 +1,19 @@
 ---
 /**
- * The demo site inside Exhibit 01, rendered twice — once LTR in Inter, once
- * RTL in IBM Plex Sans Arabic. Same component, same classes, same widths: the
- * only inputs that differ are `dir`, `lang`, the typeface and the copy.
+ * The site inside Exhibit 01: Rain Breeze's home page, rendered twice, once LTR
+ * in English and once RTL in Arabic. Same component, same classes, same widths:
+ * the only inputs that differ are `dir`, `lang`, the typeface and the copy.
  *
  * That is the whole argument. There is no mirrored stylesheet and no RTL
- * override block anywhere in this file — every directional rule is written as a
- * logical property (border-inline-end), so `dir="rtl"` on the wrapper flips the
- * layout for free. If you ever find yourself adding a `[dir='rtl']` selector
- * here, the exhibit has stopped being true.
+ * override block anywhere in this file. Every directional rule is a logical
+ * property, so `dir="rtl"` on the wrapper flips the layout for free. If you ever
+ * find yourself adding a `[dir='rtl']` selector here, the exhibit has stopped
+ * being true.
  *
  * Layout is driven by CONTAINER queries, not media queries: the widget resizes
  * inside the page, so the viewport is the wrong thing to measure.
  */
+import { asset } from '../../lib/paths';
 import type { SeamCopy } from '../../data/seam';
 
 interface Props {
@@ -21,15 +22,25 @@ interface Props {
 }
 
 const { copy, font } = Astro.props;
+const set = (ext: string) =>
+  [480, 740, 1000, 1480].map((w) => `${asset(`img/work/rainbreeze-hero-${w}.${ext}`)} ${w}w`).join(', ');
+const sizes = '(min-width: 900px) 700px, 100vw';
 ---
 
 <div class="s-root" style={`font-family: ${font};`}>
   <div class="s-top">
-    <span class="s-brand"><span class="s-mark"></span>{copy.brand}</span>
+    <span class="s-brand">
+      <img class="s-mark" src={asset('img/rainbreeze-logo.png')} alt="" width="48" height="48" loading="lazy" />
+      <span lang="en" dir="ltr">
+        <span class="s-name">Rain Breeze</span>
+        <span class="s-trade">TRADING &amp; SERVICES</span>
+      </span>
+    </span>
 
     <span class="s-nav">
       {copy.nav.map((n) => <span>{n}</span>)}
-      <span class="s-navcta">{copy.cta}</span>
+      {copy.langs.map((n) => <span class="s-lang">{n}</span>)}
+      <span class="s-btn s-btn--nav">{copy.cta}</span>
     </span>
 
     <span class="s-burger" aria-hidden="true">
@@ -38,19 +49,29 @@ const { copy, font } = Astro.props;
   </div>
 
   <div class="s-hero">
-    <div>
-      <div class="s-kick">{copy.kick}</div>
+    <div class="s-text">
+      <div class="s-kick"><span class="s-dash"></span>{copy.kick}</div>
       <div class="s-h1">{copy.head}</div>
       <div class="s-sub">{copy.sub}</div>
-      <span class="s-btn">{copy.cta}</span>
+      <div class="s-acts">
+        <span class="s-btn">{copy.cta}</span>
+        <span class="s-btn s-btn--line">{copy.more}</span>
+      </div>
     </div>
-    <div class="s-art"></div>
+    <div class="s-art">
+      <picture>
+        <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+        <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+        <img src={asset('img/work/rainbreeze-hero-740.jpg')} alt="" width="1600" height="609" loading="lazy" decoding="async" />
+      </picture>
+    </div>
   </div>
 
   <div class="s-cards">
     {
-      copy.cards.map((c) => (
+      copy.cards.map((c, i) => (
         <div class="s-card">
+          <div class="s-n">0{i + 1}</div>
           <div class="s-ct">{c.t}</div>
           <div class="s-cb">{c.b}</div>
         </div>
@@ -61,14 +82,23 @@ const { copy, font } = Astro.props;
 
 <style>
   /* cqw units throughout: every size is a function of the widget's own width,
-     so the demo reflows for real as the seam's container changes. */
+     so the demo reflows for real as the seam's container changes. Colours are
+     Rain Breeze's own. */
   .s-root {
+    --navy: #0b1f3a;
+    --blue: #1f5faf;
+    --orange: #f7931e;
+    --copy: #48546c;
+    --line: #e2e6ee;
     container-type: inline-size;
+    /* Seals each language in its own layer. Without it the English text, which
+       is raised above its photograph, also rises above the Arabic side. */
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    background: var(--demo-paper);
-    color: var(--demo-ink);
+    background: #fff;
+    color: var(--navy);
   }
 
   .s-top {
@@ -76,41 +106,58 @@ const { copy, font } = Astro.props;
     align-items: center;
     justify-content: space-between;
     gap: 18px;
-    padding: clamp(13px, 2cqw, 18px) clamp(16px, 3.8cqw, 34px);
-    border-bottom: 1px solid var(--demo-rule);
+    /* Fixed: the two typefaces have different line boxes, and a taller bar on
+       one side would step every row below it. */
+    height: clamp(56px, 6.8cqw, 68px);
+    flex: none;
+    padding-inline: clamp(16px, 3.8cqw, 34px);
+    border-bottom: 1px solid var(--line);
   }
 
   .s-brand {
     display: flex;
     align-items: center;
     gap: 9px;
-    font-size: clamp(13px, 1.8cqw, 16px);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    line-height: 1.25;
+    white-space: nowrap;
   }
 
   .s-mark {
-    width: clamp(12px, 1.7cqw, 15px);
-    height: clamp(12px, 1.7cqw, 15px);
-    background: var(--demo-ink);
+    width: clamp(24px, 2.8cqw, 28px);
+    height: auto;
+  }
+
+  .s-name,
+  .s-trade {
     display: block;
-    flex: none;
+    font-family: var(--f-rain);
+  }
+
+  .s-name {
+    font-size: clamp(13px, 1.5cqw, 15px);
+    font-weight: 700;
+  }
+
+  .s-trade {
+    font-size: clamp(8px, 0.9cqw, 9px);
+    letter-spacing: 0.14em;
+    color: var(--blue);
   }
 
   .s-nav {
     display: flex;
     align-items: center;
-    gap: clamp(14px, 2.7cqw, 24px);
-    font-size: clamp(11px, 1.4cqw, 12.5px);
-    color: var(--demo-body);
+    gap: clamp(9px, 1.7cqw, 17px);
+    font-size: clamp(11px, 1.3cqw, 13px);
+    color: var(--copy);
+    white-space: nowrap;
   }
 
-  .s-navcta {
-    border: 1px solid var(--demo-ink);
-    padding: 7px 15px;
-    color: var(--demo-ink);
-    font-weight: 500;
-    white-space: nowrap;
+  .s-lang {
+    border: 1px solid #c9cfdb;
+    padding: 5px 10px;
+    color: var(--navy);
+    font-weight: 600;
   }
 
   .s-burger {
@@ -120,65 +167,115 @@ const { copy, font } = Astro.props;
   }
 
   .s-burger span {
-    width: 18px;
-    height: 1.5px;
-    background: var(--demo-ink);
+    width: 20px;
+    height: 2px;
+    background: var(--navy);
     display: block;
   }
 
   .s-hero {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: clamp(20px, 3.8cqw, 34px);
-    align-items: start;
-    padding: clamp(20px, 3.8cqw, 34px);
+    position: relative;
+    padding: clamp(24px, 4.6cqw, 46px) clamp(16px, 3.8cqw, 34px);
+  }
+
+  .s-text {
+    position: relative;
+    z-index: 1;
+    width: 49%;
   }
 
   /* Fixed height + ellipsis: the two scripts set this line at different widths,
      and a wrapped kicker on one side alone would step every row below it. */
   .s-kick {
-    font-family: var(--f-mono);
-    font-size: clamp(9px, 1.15cqw, 10px);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--demo-mono);
+    font-size: clamp(11px, 1.2cqw, 12px);
+    font-weight: 700;
+    color: var(--blue);
     margin-bottom: 14px;
-    height: 1.3em;
+    height: 1.5em;
+    line-height: 1.5;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
+  .s-dash {
+    display: inline-block;
+    width: 22px;
+    height: 2px;
+    margin-inline-end: 10px;
+    vertical-align: middle;
+    background: var(--orange);
+  }
+
   .s-h1 {
-    font-size: clamp(26px, 4.7cqw, 42px);
-    line-height: 1;
-    font-weight: 600;
-    letter-spacing: -0.035em;
+    font-size: clamp(27px, 4.5cqw, 45px);
+    line-height: 1.14;
+    font-weight: 900;
     margin-bottom: 14px;
-    max-width: 15ch;
   }
 
   .s-sub {
-    font-size: clamp(12.5px, 1.6cqw, 14px);
-    line-height: 1.6;
-    color: var(--demo-body);
-    max-width: 40ch;
+    font-size: clamp(13.5px, 1.5cqw, 15px);
+    line-height: 1.65;
+    color: var(--copy);
     margin-bottom: 22px;
+  }
+
+  .s-acts {
+    display: flex;
+    gap: 10px;
   }
 
   .s-btn {
     display: inline-block;
-    background: var(--demo-ink);
-    color: var(--demo-paper);
-    font-size: clamp(11.5px, 1.45cqw, 13px);
-    font-weight: 500;
-    padding: 11px 22px;
+    background: var(--orange);
+    border: 1px solid var(--orange);
+    color: var(--navy);
+    font-size: clamp(12.5px, 1.4cqw, 14px);
+    font-weight: 700;
+    line-height: 20px; /* the same in both typefaces */
+    padding: 10px 20px;
+    white-space: nowrap;
   }
 
-  /* One of the two specified gradients. */
+  .s-btn--line {
+    background: transparent;
+    border-color: var(--navy);
+  }
+
+  .s-btn--nav {
+    font-size: inherit;
+    padding: 8px 14px;
+  }
+
   .s-art {
-    aspect-ratio: 4 / 3;
-    background: var(--demo-art);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 52%;
+    overflow: hidden;
+  }
+
+  .s-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 72% 50%;
+  }
+
+  .s-art picture {
+    height: 100%;
+  }
+
+  /* The photograph dissolves into the page on whichever side the text is. A
+     gradient has no logical direction; a blurred shadow on a logical edge does. */
+  .s-art::after {
+    content: '';
+    position: absolute;
+    inset-block: -60px;
+    inset-inline-start: 0;
+    width: 0;
+    box-shadow: 0 0 60px 46px #fff;
   }
 
   /* margin-top:auto pins the card row to the foot of the layer once JS has
@@ -187,30 +284,40 @@ const { copy, font } = Astro.props;
     margin-top: auto;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid var(--demo-rule);
+    background: var(--navy);
+    color: #fff;
   }
 
   /* THE logical property that makes the exhibit true: in RTL this divider
      moves to the other edge with no second ruleset. */
   .s-card {
-    padding: clamp(16px, 2.4cqw, 22px) clamp(16px, 3.8cqw, 34px);
-    border-inline-end: 1px solid var(--demo-rule);
+    padding: clamp(15px, 2.2cqw, 21px) clamp(16px, 3.8cqw, 34px);
+    border-inline-end: 1px solid rgba(255, 255, 255, 0.18);
   }
 
   .s-card:last-child {
     border-inline-end: 0;
   }
 
+  .s-n {
+    font-family: var(--f-rain);
+    font-size: clamp(11px, 1.2cqw, 12px);
+    font-weight: 700;
+    color: var(--orange);
+    margin-bottom: 5px;
+  }
+
   .s-ct {
-    font-size: clamp(12.5px, 1.6cqw, 14px);
-    font-weight: 600;
-    margin-bottom: 6px;
+    font-size: clamp(14px, 1.6cqw, 16px);
+    line-height: 1.4;
+    font-weight: 700;
+    margin-bottom: 4px;
   }
 
   .s-cb {
-    font-size: clamp(11.5px, 1.4cqw, 12.5px);
-    line-height: 1.55;
-    color: var(--demo-2);
+    font-size: clamp(12.5px, 1.35cqw, 13.5px);
+    line-height: 1.6;
+    color: #c3cde0;
   }
 
   /* The demo site's own breakpoint — read from the WIDGET's width, not the
@@ -224,18 +331,42 @@ const { copy, font } = Astro.props;
       display: flex;
     }
 
-    .s-hero,
+    .s-hero {
+      padding-bottom: 0;
+    }
+
+    .s-text {
+      width: 100%;
+    }
+
     .s-cards {
       grid-template-columns: 1fr;
     }
 
+    /* The photograph drops under the text, full width. */
     .s-art {
+      position: relative;
+      width: auto;
+      aspect-ratio: 16 / 7;
+      margin: 22px calc(clamp(16px, 3.8cqw, 34px) * -1) 0;
+    }
+
+    .s-art::after {
+      display: none;
+    }
+
+    /* Names only, so the whole exhibit fits on one phone screen. */
+    .s-cb {
       display: none;
     }
 
     .s-card {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding-block: 12px;
       border-inline-end: 0;
-      border-bottom: 1px solid var(--demo-rule);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .s-card:last-child {

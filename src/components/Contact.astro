@@ -21,15 +21,16 @@ const rows = [
 
 <section id="contact" class="section section--alt">
   <div class="section__inner contact">
-    <div class="eyebrow contact__eyebrow">Write to us</div>
+    <div class="eyebrow contact__eyebrow">Write to me</div>
 
-    <h2 data-wipe class="contact__h2">Tell us what your business needs to do online.</h2>
+    <h2 data-wipe class="contact__h2">Tell me what you are trying to build.</h2>
 
     <div data-split class="split contact__split">
       <div>
         <p class="contact__intro">
-          Every enquiry is reviewed personally, usually within one to two business days. No sales
-          sequence, no automated follow-ups.
+          Project enquiries and conversations about roles both reach the same inbox. I read every
+          message personally, usually within one to two business days. No sales sequence, no
+          automated follow-ups.
         </p>
 
         <div class="contact__table">
@@ -84,7 +85,7 @@ const rows = [
         </div>
 
         <div class="form__actions">
-          <button type="submit" data-submit>Send enquiry</button>
+          <button type="submit" data-submit data-field-pull>Send enquiry</button>
 
           {/* A second route out, for anyone who would rather not fill in a
               form. Outlined rather than filled: there is one accent on this
@@ -326,6 +327,14 @@ const rows = [
     width: 1px;
     height: 1px;
     overflow: hidden;
+  }
+
+  @media (max-width: 560px) {
+    .form label,
+    .form__note {
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+    }
   }
 </style>
 

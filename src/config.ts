@@ -5,9 +5,9 @@
 export const config = {
   /** THE accent. Written to --a on the root; every accent usage reads it. */
   accent: '#9184d9',
-  /** The ambient lens layer. Disabled entirely under prefers-reduced-motion. */
-  showLens: true,
-  /** The "engineering underneath" table in § Who you are dealing with. */
+  /** The live grid behind the page. Not drawn under prefers-reduced-motion. */
+  showField: true,
+  /** The "engineering underneath" table in § About. */
   showEngineering: true,
   /**
    * Contact form endpoint. Empty means "use the built-in Pages Function at
@@ -32,9 +32,9 @@ export const config = {
 
 /** Deployment facts, kept in one place because several of them are traps. */
 export const meta = {
-  title: 'WafiTo — Exhibit hall',
+  title: 'Ibrahim Ismail — Selected work',
   description:
-    'Three working exhibits from a Salalah web studio: a draggable Arabic/English layout, a live responsive rig, and the infrastructure under a launch.',
+    'Selected work by Ibrahim Ismail — multilingual web development, brand identity, AI-assisted content. Three working exhibits, and the real status on every project.',
   /** This page is a sub-route of the already-live mywafito.com. */
   canonical: 'https://mywafito.com/work',
   email: 'contact@mywafito.com',

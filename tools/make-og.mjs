@@ -49,7 +49,7 @@ await page.evaluate(() => {
       background: #0b0c14; color: #e9e9ed;
       display: grid; grid-template-rows: auto 1fr auto;
       padding: 58px 64px;
-      /* the lens grid, held still */
+      /* the field grid, held still */
       background-image:
         linear-gradient(to right, rgba(145,132,217,0.16) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(145,132,217,0.16) 1px, transparent 1px);

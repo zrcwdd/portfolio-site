@@ -1,15 +1,24 @@
-# WafiTo — Exhibit hall
+# Ibrahim Ismail — selected work
 
-A one-page portfolio for a small web studio in Salalah, Oman, built on a single
-idea: **don't claim, demonstrate.** Three of its sections are working
-instruments rather than screenshots — you can drag them, press them, and watch
-real layout happen.
+My portfolio: one page, built on a single idea — **don't claim, demonstrate.**
+Three of its sections are working instruments rather than screenshots, the
+background is live, and every project carries its real status, including the ones
+that are unfinished.
 
-**Live:** [mywafito.com/work](https://mywafito.com/work) — deployed as one route
-added to an existing production site, not a standalone deployment.
+**Live:** [mywafito.com/work](https://mywafito.com/work)
 
-Astro 5 · TypeScript · **zero runtime dependencies** · 23 kB gzipped HTML ·
-7.7 kB of JavaScript · Lighthouse 100 on desktop, CLS 0.
+<img src="docs/screenshots/hero.png" alt="The opening screen: the headline “Solutions built to fit your needs.” over a dark elastic grid with small packets running along its lines" width="100%">
+
+Astro 5 · TypeScript · **zero runtime dependencies** · 33 kB of HTML and 16 kB of
+JavaScript, gzipped · Lighthouse 100 on desktop · CLS 0
+
+## Who did what
+
+I set the concept, the content, the design direction, the rules and the checks,
+and reviewed the result. **The code was written by an AI coding agent working to
+that direction.** The specification it started from is in
+[`docs/HANDOFF.md`](docs/HANDOFF.md); the page has moved on since, and where they
+differ the page is right.
 
 ---
 
@@ -17,163 +26,152 @@ Astro 5 · TypeScript · **zero runtime dependencies** · 23 kB gzipped HTML ·
 
 ### 01 — The seam
 
-<img src="docs/screenshots/seam.png" alt="A draggable seam splitting one demo site into an English left half and an Arabic right half, with every row aligning across the divide" width="100%">
+<img src="docs/screenshots/seam.png" alt="A draggable seam splitting the Rain Breeze home page into an English left half and an Arabic right half, with every row aligned across the divide" width="100%">
 
-Two layers render **the same container-queried demo site at the same width** —
-one `dir="ltr"` in Inter, one `dir="rtl"` in IBM Plex Sans Arabic — revealed by
-`clip-path` as you drag. There is no mirrored stylesheet and no `[dir='rtl']`
-override anywhere in the component: every directional rule is a logical property
-(`border-inline-end`, `padding-inline`), so direction flips the layout for free.
+A client's home page, rebuilt live in both of its directions. Two layers render
+**the same container-queried component at the same width**, one `dir="ltr"` and
+one `dir="rtl"`, and dragging reveals one over the other with `clip-path`. There
+is no mirrored stylesheet: padding, borders and order are logical properties, so
+direction flips the layout for free.
 
-The claim it makes is row-for-row alignment across the divide, which is why the
-script measures `.s-sub` and `.s-cards` on both layers and gives each pair one
-shared height. Without that, the two scripts set text at different heights and
-the whole argument collapses.
+The claim is row-for-row alignment, so the script measures the headline, the
+paragraph and the cards on both layers and gives each pair one shared height.
+Without that, two scripts set text at two heights and the argument collapses.
 
 ### 02 — The rig
 
-<img src="docs/screenshots/rig.png" alt="A browser frame containing a demo site, with a live pixel readout showing 1090px wide and a rail tracking the travel between mobile and desktop" width="100%">
+<img src="docs/screenshots/rig.png" alt="A demonstration site inside a measuring frame at phone width, with a live readout showing 390 pixels wide" width="100%">
 
-A real site inside a measuring frame. Pressing **Mobile** / **Desktop**
-transitions the frame's `width`; the container queries inside reflow the site as
-it travels — navigation collapses to a burger, three columns become one, the
-stat band goes from four across to two. No scroll hijack, no sticky pin, no
-scrubbing: the motion is the browser interpolating a CSS transition.
-
-The pixel readout is **authored on the same curve** as that transition rather
-than measured off the DOM, because measuring the animating element races
-re-render and settles on stale values.
+A site for a fictional company inside a measuring frame. Pressing **Mobile** or
+**Desktop** transitions the frame's `width`, and the container queries inside
+reflow the site as it travels. A media query could not do this: it reads the
+viewport, which never changes.
 
 ### 03 — The wire
 
-<img src="docs/screenshots/wire.png" alt="A vertical accent line tracking scroll progress down six infrastructure steps, with square dots filling as the head passes each one" width="100%">
+<img src="docs/screenshots/wire.png" alt="A vertical line tracking scroll progress down six infrastructure steps, with square dots filling as it passes each one" width="100%">
 
 The infrastructure under a launch — domain, DNS, SSL, business email, edge,
-hosting — as a wire the scroll runs along. Dots fill as the head passes them.
+hosting — as a wire the scroll runs along.
 
----
+## Phone first
+
+<img src="docs/screenshots/phone.png" alt="Three phone screens: the opening with its two buttons, the English and Arabic seam, and the Sahal project with its animated logo" width="100%">
+
+Most people open a portfolio link on their phone, so nothing depends on a cursor.
+Scrolling does what hovering does on a desktop: it slides the light and dark
+comparison across, turns a website capture from day to night, and draws the Sahal
+journey line. Dragging sideways takes over from the scroll, and vertical swipes
+always scroll the page.
 
 ## Engineering constraints
 
-The brief was unusually strict, and the constraints are the interesting part:
-
 | | |
 |---|---|
-| **No animation library** | CSS transitions, `@keyframes`, and hand-written `requestAnimationFrame` tweens only |
-| **No UI library, no Tailwind** | scoped CSS built on `clamp()` fluid scales and container queries |
-| **No state library** | component-local state and imperative DOM writes |
-| **Container queries are load-bearing** | Exhibits 01 and 02 resize a site *inside a resizing box* — a media query reads the viewport and would do nothing |
-| **Border radius is 0 everywhere** | one accent colour, exposed as a single CSS custom property |
-| **Em dashes are load-bearing** | an unconfirmed figure renders as `—`, never an estimate. Enforced by the data shape: a spec value is `string \| null`, and only `null` renders the dash |
-
-`package.json` has an empty `dependencies` block. Nothing ships to the browser
-except this project's own code.
+| **No animation library** | CSS transitions, `@keyframes` and hand-written `requestAnimationFrame` only, including the spring mesh behind the page |
+| **No UI library, no Tailwind, no state library** | scoped CSS on `clamp()` scales and container queries |
+| **One frame loop** | everything that moves shares a single `requestAnimationFrame` loop that does nothing while the tab is hidden |
+| **Scrolling is never hijacked** | effects read the scroll position; they do not change it |
+| **Reduced motion is a real path** | the field is off, nothing moves and all content is in place |
+| **An unknown figure is an em dash** | a value is `string \| null`, and only `null` renders `—`. Never an estimate |
+| **Every project has one status** | a TypeScript union, so "delivered" cannot be implied by leaving it out |
 
 ## Performance
 
-Measured with Lighthouse against the built output, not estimated:
+Lighthouse 12.8 against the built page, then the live one:
 
 | | performance | accessibility | best practices | SEO | LCP | CLS |
 |---|---|---|---|---|---|---|
-| desktop | **100** | 97 | 96 | **100** | 0.7 s | **0** |
-| mobile *(simulated slow 4G, 4× CPU)* | 90 | 97 | **100** | **100** | 3.2 s | **0** |
+| desktop, local build | **100** | 97 | 96 | 100 | 0.6 s | **0** |
+| mobile, local build, three runs | 95 · 95 · 95 | 97 | 96 | 100 | 2.7 s | **0** |
+| mobile, live site, three runs | 88 · 99 · 97 | 97 | 100 | 100 | 1.6–3.4 s | **0** |
 
-CSS is inlined (zero render-blocking stylesheets), fonts are self-hosted and
-subset, images are AVIF with WebP and JPEG fallbacks at four widths. Every
-scroll-linked instrument shares **one** `requestAnimationFrame` loop that
-no-ops while the tab is hidden and dirty-checks before any DOM write.
+Mobile figures use Lighthouse's simulated slow 4G and 4× CPU slowdown. The
+stylesheet is inlined, fonts are self-hosted, images are AVIF with WebP and JPEG
+fallbacks, and no video is fetched until its section is near.
 
 ## Verification
 
-Interaction-heavy work is not something you can eyeball. This repo carries five
-Chrome-driven suites — **186 assertions** — run against the real built site:
+Motion is hard to check by eye, so Chrome-driven suites run **193 checks**
+against the built site:
 
 ```bash
 npm run build
-npm run preview            # in another shell
-node tools/verify-seam.mjs         # 35 — geometry, drag, keyboard, hint, CLS
+npm run preview                    # then, in another shell:
+node tools/verify-motion.mjs       # 49 — field, comparisons, video, touch, reduced motion
 node tools/verify-rig.mjs          # 45 — travel, readout sync, compact stages
-node tools/verify-instruments.mjs  # 28 — the shared loop and its contract
-node tools/verify-form.mjs         # 41 — endpoint branches + mailto payload
-node tools/verify-page.mjs         # 37 — a11y, contrast, overflow, SEO
+node tools/verify-seam.mjs         # 38 — alignment, drag, keyboard, layout shift
+node tools/verify-page.mjs         # 37 — accessibility, contrast, overflow, SEO
+node tools/verify-instruments.mjs  # 24 — the shared loop and its contract
 ```
 
 They assert things that are otherwise invisible: that there is exactly **one**
-rAF loop at rest, that a sub-2px scroll produces **zero** DOM writes, that
-document height is re-read once across 61 scrolling frames, that the Arabic
-layer carries `lang="ar"`, that no element exceeds the viewport at 320 / 390 /
-768 / 1024 / 1440 / 1920 px.
+frame loop, that a scroll under 2px writes **nothing** to the DOM, that the
+seam's rows start and end level in both languages, and that nothing overflows
+from 320 to 1920px. Each takes a URL, so the same checks run against the live
+page.
+
+`tools/verify-form.mjs` covers the enquiry form. It opens your mail app, so it is
+separate — and `npm run verify` includes it.
 
 ## Three problems worth reading about
 
-**The readout drifted 654 px from the frame it described.** Interrupting a
-travel mid-flight made the number jump to a target it never reached. Two
-separate causes: the tween started from the *logical* target instead of the
-on-screen value, and — once that was fixed — CSS applies a **reversing
-shortening factor**, so a reversed transition doesn't run its full duration.
-Taking both the clock *and* the duration from the transition's own
-`getAnimations()` entry took worst-case divergence from **654 px to 0 px**.
+**The readout drifted 654px from the frame it described.** Interrupting the rig
+mid-travel made the number jump to a target it never reached. The tween started
+from the logical target instead of the value on screen, and CSS applies a
+**reversing shortening factor**, so a reversed transition does not run its full
+duration. Taking both the clock and the duration from the transition's own
+`getAnimations()` entry brought the worst case to 0px.
 
-**`aspect-ratio` resolves in both directions.** A CLS reservation on the seam
-widget quietly broke its layout: once script set an explicit height, the box
-derived its *width* from that height and collapsed from 1112 px to 921 px.
-Pinning `width: 100%` means the ratio can only ever compute height.
+**English showed through the Arabic.** Both layers of the seam stacked their
+contents in one shared context, so a raised element in the lower layer painted
+over the upper one. `isolation: isolate` on each layer gave each its own.
 
-**On a phone, the rig was showing a square.** The frame was scaled up to fill
-the stage while its height stretched to match, producing a 0.68 aspect where a
-handset is 0.46 — and desktop then overflowed the stage by 367 px. Fitting both
-ends naively is the documented trap (they land ~20 px apart and the travel looks
-like nothing happened), so the phone end is now held at a fixed share of the
-stage: handset proportions, everything in frame, and desktop still visibly ~47%
-wider.
+**The headline was unreadable.** Letters near the cursor originally scattered.
+It looked clever and got in the way of the one sentence that matters, so they now
+move by 5px at most and settle back exactly.
 
-## Stack and layout
+## Layout
 
 ```
 src/
-  components/exhibits/   Seam, Rig, Wire + their demo sites
-  scripts/               seam.ts · rig.ts · instruments.ts · contact.ts
-  data/                  records.ts · seam.ts  (copy lives in data, not markup)
-  styles/                tokens.css · global.css
+  components/            one file per section
+  components/exhibits/   Seam, Rig, Wire and their demo sites
+  scripts/               ticker.ts (the one loop), field.ts (the mesh), one file per instrument
+  data/                  records.ts, seam.ts, reels.ts — copy lives in data, not markup
+  styles/                tokens.css, global.css
 functions/work/api/      Cloudflare Pages Function for the enquiry form
-tools/                   build + five verification suites
+tools/                   image, font and video preparation; the suites; deployment sync
 docs/HANDOFF.md          the original design specification
 ```
 
-Deployment is the unusual part: this is **not** a standalone site. It builds
-with `base: '/work'` and syncs into an existing Cloudflare Pages project as one
-more directory, so the whole property remains a single build with a single
-`_headers` file. `tools/sync-to-site.mjs` refuses to run unless it can
-fingerprint the target as the real site, and is dry-run by default.
+This is one route on an existing site, not a standalone deployment. It builds
+with `base: '/work'` and syncs into the parent Cloudflare Pages project as one
+more directory. `tools/sync-to-site.mjs` refuses to run unless it recognises the
+target as the real site, and is a dry run by default.
 
 ## Running it
 
 ```bash
 npm install
-npm run fonts      # self-hosts the four families (already committed)
 npm run dev
 ```
 
-Build with `npm run build`; preview the built output with `npm run preview`.
 The page is served at `/work`, not `/`.
 
-## What's not here
+## Known limits
 
-In the spirit of the page itself:
+- The contact form opens a prefilled email rather than sending from the server.
+  The Pages Function behind it is written but needs an API key;
+  `config.contactMode` switches between the two.
+- The smallest footnote grey measures 2.98:1 against a 3:1 target.
+- With several videos playing at once, headless Chrome falls to about 30 frames a
+  second on desktop.
 
-- The contact form currently opens a prefilled `mailto:` rather than sending
-  server-side. The Pages Function behind it is written, deployed and tested —
-  it needs an API key, and `config.contactMode` flips between the two.
-- Mobile screenshots and a portrait were never supplied, so those slots were
-  removed rather than filled with stock.
-- Mobile Lighthouse sits at 90 against a 95 target. It is render delay under a
-  deliberately pessimistic profile, not network — CLS and TBT are both 0.
+## Licence
 
-## Credits and licence
-
-Design specification and copy by WafiTo. Client screenshots are used with
-permission and are redacted where they carried operational data.
-
-The **source code** is MIT licensed (see `LICENSE`). The **copy, brand marks,
-fonts and screenshots** are not — they belong to WafiTo and its clients, and are
-included here only so the project reads as what it is.
+The **source code** is MIT licensed (see [`LICENSE`](LICENSE)). Everything else is
+**not licensed for reuse**: the written copy, the WafiTo, Sahal and Rain Breeze
+names, logos, designs and website text, the photographs, the screenshots and the
+videos belong to their owners, and are here only so the project builds and reads
+as what it is. Fonts carry their own licences.

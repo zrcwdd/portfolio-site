@@ -1,0 +1,233 @@
+---
+/**
+ * 6. Smaller contributions (#more)
+ *
+ * The compact half of the record. These are real pieces of work that do not
+ * each need a full case study — and giving them one would overstate them,
+ * which is the opposite of what the status labels are for. A contribution
+ * presented at the same size as a six-page multilingual build reads as
+ * padding; presented honestly at this size, it reads as range.
+ */
+import { minor } from '../data/records';
+import ImageSlot from './ImageSlot.astro';
+---
+
+<section id="more" class="section">
+  <div class="more">
+    <div class="eyebrow more__eyebrow">A smaller contribution</div>
+
+    {
+      minor.map((r) => (
+        <article data-rec id={`r-${r.n}`} class="min">
+          <div class="min__head">
+            <span class="numeral min__numeral">{r.n}</span>
+            <span class="min__status">{r.status}</span>
+          </div>
+
+          <div>
+            <h3 class="min__client">{r.client}</h3>
+            <p class="min__subtitle">{r.subtitle}</p>
+
+            <p data-rise class="min__body">{r.columns[0]}</p>
+
+            {r.spec.length > 0 && (
+              <dl class="min__spec">
+                {r.spec.map((row) => (
+                  <>
+                    <dt>{row.k}</dt>
+                    {/* null = not yet confirmed. Never an estimate. */}
+                    <dd class:list={[{ 'min__spec--unconfirmed': row.v === null }]}>
+                      {row.v ?? '—'}
+                    </dd>
+                  </>
+                ))}
+              </dl>
+            )}
+
+            {r.slots.length > 0 && (
+              <div data-wipe class="min__media">
+                <ImageSlot
+                  ratio={r.slots[0].ratio}
+                  alt={r.slots[0].alt}
+                  img={r.slots[0].img}
+                  sizes="(min-width: 900px) 620px, calc(100vw - 40px)"
+                />
+              </div>
+            )}
+
+            <div class="min__chips">
+              {r.chips.map((c) => (
+                <span>{c}</span>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .more {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: var(--pad-block) var(--pad-inline);
+  }
+
+  .more__eyebrow {
+    margin-bottom: clamp(24px, 4vh, 40px);
+  }
+
+  .min {
+    display: grid;
+    grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+    gap: 10px clamp(20px, 4vw, 52px);
+    border-top: 1px solid var(--hairline);
+    padding: clamp(24px, 4vh, 38px) 0;
+    align-items: start;
+  }
+
+  .min:last-child {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .min__head {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    align-items: flex-start;
+  }
+
+  /* .numeral is a hollow display figure: transparent fill, 1px stroke. That
+     works at 120px. At this size the stroke is barely visible and computes at
+     2.33:1, so the compact entries take a solid fill instead. */
+  .min__numeral {
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1;
+    color: var(--fg-4);
+    -webkit-text-stroke: 0;
+  }
+
+  /* Same treatment as the full records: no colour coding anywhere. */
+  .min__status {
+    border: 1px solid var(--hairline-strong);
+    padding: 5px 9px;
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+
+  .min__client {
+    font-family: var(--f-display);
+    font-weight: 400;
+    font-size: clamp(19px, 2.2vw, 27px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+
+  .min__subtitle {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  .min__body {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--fg-3);
+    margin: 0 0 18px;
+    max-width: 66ch;
+  }
+
+  .min__spec {
+    display: grid;
+    grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+    gap: 7px 20px;
+    margin: 0 0 18px;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .min__spec dt {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  .min__spec dd {
+    margin: 0;
+    color: var(--fg-2);
+  }
+
+  .min__spec--unconfirmed {
+    color: var(--muted-2);
+  }
+
+  .min__media {
+    max-width: 620px;
+    margin: 0 0 18px;
+  }
+
+  .min__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-4);
+  }
+
+  .min__chips span {
+    border: 1px solid var(--hairline-strong);
+    padding: 5px 9px;
+  }
+
+  @media (max-width: 720px) {
+    .min {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .min__head {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .min__spec {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px 0;
+    }
+
+    .min__spec dd {
+      margin-bottom: 9px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .min__status,
+    .min__chips {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .min__subtitle,
+    .min__spec,
+    .min__spec dt {
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .min__body {
+      font-size: 15.5px;
+    }
+  }
+</style>

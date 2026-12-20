@@ -26,8 +26,10 @@ This licence covers the SOURCE CODE only.
 
 Not covered, and not licensed for reuse:
   - the written copy and the WafiTo brand marks
-  - the case-study screenshots (client work, used with permission)
+  - client names, logos, brand designs, photographs and website text
+    (Sahal Global Solutions, Rain Breeze Trading & Services)
+  - the case-study screenshots and the videos
   - the bundled font files, which carry their own upstream licences
-    (Bricolage Grotesque, IBM Plex Mono, IBM Plex Sans Arabic, Inter —
-     all SIL Open Font License 1.1)
+    (Bricolage Grotesque, IBM Plex Mono, IBM Plex Sans Arabic, Inter,
+     Archivo, Cairo — all SIL Open Font License 1.1)
   - docs/HANDOFF.md, the design specification

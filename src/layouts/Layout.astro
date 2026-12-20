@@ -1,7 +1,8 @@
 ---
 import { asset } from '../lib/paths';
 import { config, meta } from '../config';
-import Lens from '../components/Lens.astro';
+import Field from '../components/Field.astro';
+import CursorTag from '../components/CursorTag.astro';
 import Hud from '../components/Hud.astro';
 
 import '../styles/tokens.css';
@@ -97,6 +98,47 @@ const preload = [
       // vanish, then watch it animate back.
       document.documentElement.classList.add('js');
 
+      // Chrome and Safari restore the previous scroll offset on reload. On a
+      // multi-page site that is a courtesy; on an 11,000px single page it means
+      // the visitor who once read exhibit 03 is returned to exhibit 03 on every
+      // reload thereafter — past the hero, past the framing, into the middle of
+      // an instrument with no idea what they are looking at. The offset is
+      // stored against the history entry, so it persists across tab restores
+      // too, which is why it reads as "it always opens there".
+      //
+      // Set here, in the blocking head script, because restoration is applied
+      // after first layout: any later and the correction is a visible jump.
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+
+        // Restoration off also means the browser stops scrolling on same-page
+        // history traversal, so the HUD chapter links lose their Back button.
+        // Fragment navigation on a cold load is unaffected — that is the
+        // browser's fragment handling, not restoration — so /work#method still
+        // lands correctly.
+        var target = function () {
+          var id = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
+          return id ? document.getElementById(id) : null;
+        };
+
+        addEventListener('popstate', function () {
+          var el = target();
+          if (el) el.scrollIntoView();
+          else window.scrollTo(0, 0);
+        });
+
+        // Reloading a page that already carries a hash is a *restoration* to
+        // the browser, not a fragment navigation — so switching restoration off
+        // drops the visitor at the top of an 11,000px page instead of leaving
+        // them where they were. A cold load of /work#method is unaffected and
+        // has already scrolled by now, which is why this only acts on 0.
+        document.addEventListener('DOMContentLoaded', function () {
+          if (window.scrollY !== 0) return;
+          var el = target();
+          if (el) el.scrollIntoView();
+        });
+      }
+
       // The safety net lives here rather than inside the module it protects: if
       // that module fails to load, throws, or is blocked, this still fires and
       // no content is left invisible. ~2.6s, per the spec.
@@ -119,18 +161,26 @@ const preload = [
          var(--a), so this attribute is the only place the colour is set. Server
          -rendered rather than scripted: no flash, and no inline JS to allow. -->
     <div class="root" data-root style={`--a: ${config.accent};`}>
-      {config.showLens && <Lens />}
+      {config.showField && <Field />}
 
       <div class="shell">
         <slot />
       </div>
 
       <Hud />
+      <CursorTag />
     </div>
 
     <script>
       // Every scroll-linked instrument on the page, on one loop.
       import { initInstruments, initReveal } from '../scripts/instruments';
+      import { initField } from '../scripts/field';
+
+      const late = () => document.documentElement.classList.add('fonts-late');
+      if (document.readyState === 'complete') late();
+      else addEventListener('load', late, { once: true });
+
+      initField();
       initInstruments();
       initReveal();
     </script>

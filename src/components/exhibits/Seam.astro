@@ -2,14 +2,15 @@
 /**
  * 2. Exhibit 01 — The seam (#seam)
  *
- * Two absolutely-positioned layers render the SAME container-queried demo site
+ * Rain Breeze's home page, live in both of its directions. Two
+ * absolutely-positioned layers render the SAME container-queried demo site
  * at the SAME width; the Arabic one is revealed by clip-path as you drag.
  *
  * Four things here were hard-won. Each is marked at its line below, but in
  * summary:
  *   1. scale() lives on the inner child, never on the clipped layer
  *   2. both inners are pinned left with physical margins
- *   3. .s-sub and .s-cards are height-equalised across the two layers
+ *   3. .s-h1, .s-sub and .s-cards are height-equalised across the two layers
  *   4. the widget reserves its height in CSS before script runs
  */
 import SeamDemo from './SeamDemo.astro';
@@ -26,7 +27,7 @@ const notes = [
   },
   {
     t: 'Persuasion re-ordered',
-    b: "Where an Arabic reader's attention lands first decides what goes there. Shipped for Khutwa — engagement 02 below.",
+    b: "Where an Arabic reader's attention lands first decides what goes there.",
   },
 ];
 ---
@@ -48,10 +49,12 @@ const notes = [
       </div>
     </div>
 
+    {/* Above the widget, not on it: both corners hold the client's logo. */}
+    <div class="seam__tags" aria-hidden="true"><span>English</span><span>Arabic</span></div>
     <div class="seam__widget" data-seam>
       {/* Under the seam: the Latin layer, always fully painted. */}
       <div class="seam__layer" data-layer="en" dir="ltr" lang="en">
-        <SeamDemo copy={seamEn} font="var(--f-body)" />
+        <SeamDemo copy={seamEn} font="var(--f-rain)" />
       </div>
 
       {/* Over it: the Arabic layer, revealed right of the seam by clip-path.
@@ -85,14 +88,17 @@ const notes = [
         </svg>
       </button>
 
-      <div class="seam__tag seam__tag--start">EN · LTR</div>
-      <div class="seam__tag seam__tag--end">AR · RTL</div>
     </div>
 
     <div class="seam__caption">
       <span>Identical components · <span class="seam__pct" data-seam-read>seam 50%</span></span>
       <span>Live layout — not two screenshots</span>
     </div>
+    <p class="seam__source">
+      Rain Breeze Trading &amp; Services, Salalah: their own words and photograph, rebuilt here as
+      one live layout. I designed and built the full site in English, Arabic and Somali. It is
+      built and awaiting handover.
+    </p>
 
     <div class="h-grid seam__notes">
       {
@@ -147,13 +153,13 @@ const notes = [
        ratio can only ever compute the height, which is all it is here for. */
     width: 100%;
     border: 1px solid var(--hairline-strong);
-    background: var(--demo-paper);
+    background: #fff;
     cursor: ew-resize;
     /* Vertical scrolling still belongs to the page; horizontal drag is ours. */
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
-    aspect-ratio: var(--seam-ratio, 1000 / 553);
+    aspect-ratio: var(--seam-ratio, 1000 / 628);
   }
 
   /* Measured, not guessed: each value is the demo's real height at the widget
@@ -161,34 +167,35 @@ const notes = [
      pixel height as soon as it has measured — these only have to hold the
      space until then, and again if a font swap changes the measurement. */
   @media (max-width: 1119px) {
-    .seam__widget { --seam-ratio: 1000 / 581; }
+    .seam__widget { --seam-ratio: 1000 / 627; }
   }
 
   @media (max-width: 1023px) {
-    .seam__widget { --seam-ratio: 1000 / 592; }
+    .seam__widget { --seam-ratio: 1000 / 654; }
   }
 
   @media (max-width: 899px) {
-    .seam__widget { --seam-ratio: 1000 / 625; }
+    .seam__widget { --seam-ratio: 1000 / 731; }
   }
 
   @media (max-width: 779px) {
-    .seam__widget { --seam-ratio: 1000 / 676; }
+    .seam__widget { --seam-ratio: 1000 / 846; }
   }
 
-  /* Below roughly 710px of viewport the widget itself drops under the demo's
-     own 640px CONTAINER breakpoint, the site stacks to one column, and the box
-     becomes taller than it is wide. */
+  /* Below roughly 710px of viewport the widget itself drops under the demo's own
+     640px CONTAINER breakpoint and the site stacks to one column. From there its
+     height barely changes with width, so a height is reserved, not a ratio. */
   @media (max-width: 710px) {
-    .seam__widget { --seam-ratio: 1000 / 943; }
-  }
-
-  @media (max-width: 560px) {
-    .seam__widget { --seam-ratio: 1000 / 1200; }
+    .seam__widget {
+      aspect-ratio: auto;
+      height: 681px;
+    }
   }
 
   @media (max-width: 430px) {
-    .seam__widget { --seam-ratio: 1000 / 1540; }
+    .seam__widget {
+      height: 689px;
+    }
   }
 
   .seam__layer {
@@ -250,25 +257,14 @@ const notes = [
     background: #14151f;
   }
 
-  .seam__tag {
-    position: absolute;
-    top: 0;
+  .seam__tags {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 9px;
     font-family: var(--f-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    background: var(--bg);
+    font-size: var(--t-eyebrow);
+    letter-spacing: 0.08em;
     color: var(--fg-3);
-    padding: 5px 9px;
-    pointer-events: none;
-  }
-
-  .seam__tag--start {
-    left: 0;
-  }
-
-  .seam__tag--end {
-    right: 0;
   }
 
   .seam__caption {
@@ -282,6 +278,14 @@ const notes = [
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--muted);
+  }
+
+  .seam__source {
+    margin-top: 12px;
+    max-width: 68ch;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--fg-3);
   }
 
   .seam__pct {

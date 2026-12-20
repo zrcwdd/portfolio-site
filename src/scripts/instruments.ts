@@ -1,8 +1,8 @@
 /**
  * The page's scroll instruments, on ONE shared requestAnimationFrame loop.
  *
- * Everything scroll-linked lives here — HUD progress, the viewport readout,
- * chapter tracking, the wire fill and its dots, and the ambient lens drift.
+ * HUD progress, the viewport readout, chapter tracking, and the wire fill with
+ * its dots. The loop itself lives in ticker.ts, shared with the rest of the page.
  * A rAF loop per widget is the usual way this gets built and the usual reason
  * pages like this stutter.
  *
@@ -12,16 +12,21 @@
  *   - a dirty check before EVERY DOM write (|dscroll| < 2px, |dwire| < 0.002)
  *   - document height re-read once every ~40 frames, not every frame
  *   - writes restricted to opacity, transform, width/height percentages
- *   - every observer, listener and frame request torn down on pagehide
  *
  * Reveals are deliberately NOT on the loop: they are IntersectionObserver plus
  * CSS transitions, which is strictly cheaper than sampling scroll for them.
  */
 
+import { onFrame } from './ticker';
+
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 /** Sections the HUD tracks, in document order. */
-const CHAPTERS = ['seam', 'morph', 'stack', 'work', 'method', 'contact'];
+/* Must stay in step with the `chapters` array in Hud.astro, plus 'contact',
+   which is tracked for the progress line but has no nav tick. Two lists, one
+   order — if a section is renamed in one place and not the other, the HUD
+   silently sticks on the previous chapter rather than erroring. */
+const CHAPTERS = ['seam', 'morph', 'stack', 'work', 'more', 'who', 'contact'];
 
 /** A section becomes "current" once its top passes 45% of the viewport. */
 const CHAPTER_LINE = 0.45;
@@ -33,12 +38,9 @@ const WIRE_LINE = 0.72;
 const DOC_H_EVERY = 40;
 
 export function initInstruments(): void {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const progress = document.querySelector<HTMLElement>('[data-hud-progress]');
   const viewport = document.querySelector<HTMLElement>('[data-hud-viewport]');
   const nav = document.querySelector<HTMLElement>('[data-hud-nav]');
-  const lensEl = document.querySelector<HTMLElement>('[data-lens]');
   const wireList = document.querySelector<HTMLElement>('[data-wire]');
   const wireFill = document.querySelector<HTMLElement>('[data-wire-fill]');
 
@@ -60,7 +62,6 @@ export function initInstruments(): void {
   let docTick = 0;
   let chapter = '';
   let nearWire = false;
-  let rafId = 0;
 
   /* --- HUD --------------------------------------------------------------- */
 
@@ -126,33 +127,10 @@ export function initInstruments(): void {
     }
   }
 
-  /* --- the ambient lens --------------------------------------------------- */
-
-  function lens(t: number): void {
-    if (!lensEl) return;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    // Each axis is the SUM of two detuned sines, never a product: a product
-    // passes through zero and parks the blob dead centre looking frozen.
-    // Amplitudes total 0.40 / 0.37 so the blobs never reach an edge, and the
-    // frequency ratios are near-prime so the two never fall into step.
-    const x = 0.5 + 0.3 * Math.sin(t * 0.00056) + 0.1 * Math.sin(t * 0.0016 + 0.6);
-    const y = 0.46 + 0.28 * Math.cos(t * 0.00043) + 0.09 * Math.sin(t * 0.0011 + 1.1);
-    const x2 = 0.5 + 0.31 * Math.cos(t * 0.00047 + 2.4) + 0.09 * Math.sin(t * 0.00131 + 3.1);
-    const y2 = 0.5 - 0.29 * Math.sin(t * 0.00061 + 0.8) - 0.08 * Math.cos(t * 0.00149);
-
-    lensEl.style.setProperty('--mx', `${(x * w).toFixed(1)}px`);
-    lensEl.style.setProperty('--my', `${(y * h).toFixed(1)}px`);
-    lensEl.style.setProperty('--mx2', `${(x2 * w).toFixed(1)}px`);
-    lensEl.style.setProperty('--my2', `${(y2 * h).toFixed(1)}px`);
-  }
-
   /* --- gates -------------------------------------------------------------- */
 
-  let wireGate: IntersectionObserver | undefined;
   if (wireList && 'IntersectionObserver' in window) {
-    wireGate = new IntersectionObserver(
+    const wireGate = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.target === wireList) nearWire = e.isIntersecting;
       },
@@ -165,21 +143,12 @@ export function initInstruments(): void {
     nearWire = true;
   }
 
-  /* --- the one loop -------------------------------------------------------- */
+  /* --- the shared loop ------------------------------------------------------ */
 
-  const driftOn = Boolean(lensEl) && !reduced;
-  if (driftOn && lensEl) lensEl.style.opacity = '1';
-
-  const loop = (t: number) => {
-    rafId = requestAnimationFrame(loop);
-    // A backgrounded tab gets nothing. rAF is usually throttled there anyway,
-    // but "usually" is not a contract.
-    if (document.hidden) return;
+  onFrame(() => {
     if (nearWire) wire();
-    if (driftOn) lens(t);
     hud();
-  };
-  rafId = requestAnimationFrame(loop);
+  });
 
   // The HUD is persistent chrome: it has to read true at scrollY 0, before any
   // scrolling has happened.
@@ -195,18 +164,6 @@ export function initInstruments(): void {
     docHeight = null;
   };
   window.addEventListener('resize', onResize, { passive: true });
-
-  /* --- teardown ------------------------------------------------------------ */
-
-  window.addEventListener(
-    'pagehide',
-    () => {
-      cancelAnimationFrame(rafId);
-      wireGate?.disconnect();
-      window.removeEventListener('resize', onResize);
-    },
-    { once: true }
-  );
 }
 
 /**

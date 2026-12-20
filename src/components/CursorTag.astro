@@ -1,0 +1,58 @@
+---
+/**
+ * A small label beside the cursor, saying what the thing under it does. Any
+ * element with data-cursor="…" gets one. The real cursor is never hidden, and
+ * touch never sees this.
+ */
+---
+
+<div class="ctag" data-cursor-tag aria-hidden="true"></div>
+
+<script>
+  import { onFrame, pointer } from '../scripts/ticker';
+
+  const tag = document.querySelector<HTMLElement>('[data-cursor-tag]');
+  if (tag && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let over: HTMLElement | null = null;
+    let wrote = '';
+    addEventListener(
+      'pointerover',
+      (e) => {
+        over = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-cursor]') : null;
+        tag.classList.toggle('is-on', Boolean(over));
+      },
+      { passive: true }
+    );
+    document.documentElement.addEventListener('pointerleave', () => tag.classList.remove('is-on'));
+    onFrame(() => {
+      if (!over) return;
+      const label = over.dataset.cursor!; // can change while the cursor is still on it
+      if (tag.textContent !== label) tag.textContent = label;
+      const left = pointer.x > innerWidth - 190 ? pointer.x - 16 - tag.offsetWidth : pointer.x + 16;
+      const next = `translate(${left.toFixed(0)}px, ${(pointer.y + 20).toFixed(0)}px)`;
+      if (next !== wrote) tag.style.transform = wrote = next;
+    });
+  }
+</script>
+
+<style>
+  .ctag {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    padding: 5px 9px;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 140ms linear;
+  }
+
+  .ctag:global(.is-on) {
+    opacity: 1;
+  }
+</style>

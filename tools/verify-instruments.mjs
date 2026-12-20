@@ -190,7 +190,7 @@ try {
   await wait(page, 300);
   const chapters = await page.evaluate(async () => {
     const out = {};
-    for (const id of ['seam', 'morph', 'stack', 'work', 'method']) {
+    for (const id of ['seam', 'morph', 'stack', 'work', 'more', 'who']) {
       const el = document.getElementById(id);
       window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + 60);
       await new Promise((r) => setTimeout(r, 320));
@@ -260,35 +260,7 @@ try {
      reveal.armed && !reveal.blanketFired,
      `armed=${reveal.armed} blanket=${reveal.blanketFired}`);
 
-  /* --- 9. the lens -------------------------------------------------------- */
-  const lens = await page.evaluate(async () => {
-    const el = document.querySelector('[data-lens]');
-    const read = () => [
-      parseFloat(getComputedStyle(el).getPropertyValue('--mx')),
-      parseFloat(getComputedStyle(el).getPropertyValue('--my')),
-      parseFloat(getComputedStyle(el).getPropertyValue('--mx2')),
-      parseFloat(getComputedStyle(el).getPropertyValue('--my2')),
-    ];
-    const samples = [];
-    for (let i = 0; i < 40; i++) {
-      samples.push(read());
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    return { samples, opacity: getComputedStyle(el).opacity };
-  });
-  const xs = lens.samples.map((s) => s[0]);
-  const ys = lens.samples.map((s) => s[1]);
-  const x2s = lens.samples.map((s) => s[2]);
-  const range = (a) => Math.max(...a) - Math.min(...a);
-  ok('lens is visible', parseFloat(lens.opacity) === 1, lens.opacity);
-  ok('both blobs drift', range(xs) > 40 && range(ys) > 20 && range(x2s) > 40,
-     `x ${range(xs).toFixed(0)}px, y ${range(ys).toFixed(0)}px, x2 ${range(x2s).toFixed(0)}px`);
-  ok('blobs stay clear of the edges (summed sines, not a product)',
-     Math.min(...xs) > 1280 * 0.05 && Math.max(...xs) < 1280 * 0.95,
-     `x range ${Math.min(...xs).toFixed(0)}-${Math.max(...xs).toFixed(0)} of 1280`);
-  ok('the two blobs are never in step',
-     lens.samples.some(([x, , x2]) => Math.abs(x - x2) > 120),
-     `max separation ${Math.max(...lens.samples.map(([x, , x2]) => Math.abs(x - x2))).toFixed(0)}px`);
+  /* --- 9. the field: covered in verify-motion.mjs ------------------------- */
 
   /* --- 10. sticky column below 900px ------------------------------------- */
   await page.setViewport({ width: 1280, height: 900 });
@@ -309,18 +281,18 @@ try {
   const rmState = await rm.evaluate(() => {
     const all = [...document.querySelectorAll('[data-rise],[data-wipe]')];
     const visible = all.filter((n) => parseFloat(getComputedStyle(n).opacity) === 1);
-    const lensEl = document.querySelector('[data-lens]');
+    const fieldEl = document.querySelector('[data-field]');
     return {
       total: all.length,
       visible: visible.length,
-      lensDisplay: lensEl ? getComputedStyle(lensEl).display : 'absent',
+      fieldDisplay: fieldEl ? getComputedStyle(fieldEl).display : 'absent',
       livePulse: getComputedStyle(document.querySelector('[data-live]')).animationName,
     };
   });
   await rm.close();
   ok('reduced motion: every reveal is already at final state', rmState.visible === rmState.total,
      `${rmState.visible}/${rmState.total}`);
-  ok('reduced motion: lens off', rmState.lensDisplay === 'none', rmState.lensDisplay);
+  ok('reduced motion: field off', rmState.fieldDisplay === 'none', rmState.fieldDisplay);
   ok('reduced motion: live pulse off', rmState.livePulse === 'none', rmState.livePulse);
 
   /* --- 12. safety net without the module --------------------------------- */

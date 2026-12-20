@@ -126,6 +126,20 @@ try {
 
   ok('TRAP 3 · .s-sub equalised across layers', s.subH[0] === s.subH[1] && parseFloat(s.subH[0]) > 0, s.subH.join(' vs '));
   ok('TRAP 3 · .s-cards equalised across layers', s.cardsH[0] === s.cardsH[1] && parseFloat(s.cardsH[0]) > 0, s.cardsH.join(' vs '));
+  const sealed = await page.$$eval('.s-root', (r) => r.every((e) => getComputedStyle(e).isolation === 'isolate'));
+  ok('neither language can show through the other', sealed);
+  const rows = await page.evaluate(() => {
+    const box = (l, c) => {
+      const r = document.querySelector(`[data-layer="${l}"] ${c}`).getBoundingClientRect();
+      return [Math.round(r.top), Math.round(r.height)].join('+');
+    };
+    return ['.s-top', '.s-kick', '.s-h1', '.s-sub', '.s-acts', '.s-art', '.s-cards'].filter((c) => box('en', c) !== box('ar', c));
+  });
+  ok('every row starts AND ends level in both languages', rows.length === 0, rows.join(' ') || 'all seven');
+  const foot = await page.$$eval('[data-layer]', (layers) =>
+    layers.map((l) => Math.round(l.getBoundingClientRect().bottom - l.querySelector('.s-cards').getBoundingClientRect().bottom))
+  );
+  ok('nothing is cut off the foot when scaled up', foot.every((f) => f >= 0), foot.join(' / ') + 'px spare');
   ok('both layers occupy an identical box', s.layerBox[0] === s.layerBox[1], s.layerBox.join(' vs '));
   ok('design width capped at 1000 and scaled UP', s.innerW.every((w) => w === '1000px') && parseFloat(s.innerScale[0].slice(6)) > 1,
      `${s.innerW[0]} @ ${s.innerScale[0]}`);
@@ -157,7 +171,7 @@ try {
   ok('demo is 3-up + full nav when the widget is wide',
      wide.cardCols === 3 && wide.navShown && !wide.burgerShown && wide.artShown);
   ok('demo stacks to burger + 1 column when the widget is narrow',
-     narrow.cardCols === 1 && !narrow.navShown && narrow.burgerShown && !narrow.artShown);
+     narrow.cardCols === 1 && !narrow.navShown && narrow.burgerShown && narrow.artShown);
 
   /* --- 5. the opening hint: 0.94 -> 0.50 over 1000ms -------------------- */
   await page.setViewport({ width: 1280, height: 900 });
@@ -224,12 +238,12 @@ try {
   await rm.evaluate(() => document.querySelector('[data-seam]').scrollIntoView({ block: 'center' }));
   await rm.evaluate(() => new Promise((r) => setTimeout(r, 1500)));
   const rmSeam = await rm.$eval('[data-seam-grip]', (g) => +g.getAttribute('aria-valuenow'));
-  const lensHidden = await rm.evaluate(() => {
-    const l = document.querySelector('[data-lens]');
+  const fieldHidden = await rm.evaluate(() => {
+    const l = document.querySelector('[data-field]');
     return !l || getComputedStyle(l).display === 'none';
   });
   ok('reduced motion: seam starts at 50%, no hint', rmSeam === 50, `${rmSeam}%`);
-  ok('reduced motion: lens disabled', lensHidden);
+  ok('reduced motion: field disabled', fieldHidden);
   await rm.close();
 
   /* --- 9. CLS ----------------------------------------------------------- */

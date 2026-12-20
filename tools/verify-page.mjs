@@ -144,7 +144,7 @@ try {
       sliderRole: document.querySelector('[data-seam-grip]')?.getAttribute('role'),
       sliderNow: document.querySelector('[data-seam-grip]')?.getAttribute('aria-valuenow'),
       rigLabel: document.getElementById('morph')?.getAttribute('aria-label'),
-      decorativeHidden: [...document.querySelectorAll('[data-lens],[data-wire-fill],[data-dot],[data-seam-bar]')]
+      decorativeHidden: [...document.querySelectorAll('[data-field],[data-wire-fill],[data-dot],[data-seam-bar]')]
         .every((e) => e.getAttribute('aria-hidden') === 'true' || e.closest('[aria-hidden="true"]')),
     };
   });
@@ -199,14 +199,14 @@ try {
   /* --- cold load of a deep anchor ----------------------------------------- */
   const deep = await browser.newPage();
   await deep.setViewport({ width: 1280, height: 900 });
-  await deep.goto(`${URL}/#method`, { waitUntil: 'networkidle0' });
+  await deep.goto(`${URL}/#who`, { waitUntil: 'networkidle0' });
   await deep.evaluate(() => new Promise((r) => setTimeout(r, 900)));
   const anchored = await deep.evaluate(() => {
-    const r = document.getElementById('method').getBoundingClientRect();
+    const r = document.getElementById('who').getBoundingClientRect();
     return { scrollY: Math.round(window.scrollY), top: Math.round(r.top), hudH: 38, innerH: window.innerHeight };
   });
   await deep.close();
-  ok('cold load of #method lands on the section',
+  ok('cold load of #who lands on the section',
      anchored.scrollY > 100 && Math.abs(anchored.top) < 60,
      `scrollY ${anchored.scrollY}, section top ${anchored.top}`);
 

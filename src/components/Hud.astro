@@ -18,8 +18,9 @@ const chapters = [
   { id: 'seam', label: '01 Seam' },
   { id: 'morph', label: '02 Rig' },
   { id: 'stack', label: '03 Stack' },
-  { id: 'work', label: 'Record' },
-  { id: 'method', label: 'Method' },
+  { id: 'work', label: 'Work' },
+  { id: 'more', label: 'More' },
+  { id: 'who', label: 'About' },
 ];
 ---
 
@@ -49,6 +50,7 @@ const chapters = [
 
   <div class="hud__end">
     <span class="hud__vp" data-hud-viewport data-hud-labels>— × —</span>
+    <a class="hud__cta hud__wa" href={meta.whatsappHref} target="_blank" rel="noopener">WhatsApp</a>
     <a class="hud__cta" href="#contact">Write →</a>
   </div>
 </div>
@@ -169,5 +171,53 @@ const chapters = [
 
   .hud__cta {
     color: var(--a, #9184d9);
+  }
+
+  .hud__wa {
+    display: none;
+  }
+
+  /* On a phone this is the thumb's corner of the screen, so it carries the two
+     ways to get in touch at a size a thumb can hit. Unlabelled chapter ticks
+     say little there; the progress line stays. */
+  @media (max-width: 560px) {
+    .hud {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: none;
+    }
+
+    .hud__home {
+      padding-inline: 10px;
+      margin-inline-start: -10px;
+    }
+
+    .hud__home img {
+      width: 18px;
+      height: 18px;
+    }
+
+    .hud__nav {
+      display: none;
+    }
+
+    .hud__end {
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .hud__cta {
+      display: flex;
+      align-items: center;
+      padding-inline: 16px;
+    }
+
+    .hud__cta:last-child {
+      margin-inline-end: -12px;
+    }
+
+    .hud__wa {
+      color: var(--fg);
+    }
   }
 </style>

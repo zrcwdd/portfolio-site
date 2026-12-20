@@ -6,6 +6,7 @@
   /* --- surface & text ------------------------------------------------- */
   --bg: #0b0c14;          /* page, HUD, inverted chips */
   --bg-alt: #101220;      /* alternating sections: seam, stack, method, contact */
+  --bg-alt-veil: rgba(16, 18, 32, 0.74); /* --bg-alt, letting the field show through */
   --fg: #e9e9ed;          /* primary text */
   --fg-2: #cfd3e5;        /* dl values, emphasis in mono rows */
   --fg-3: #b2b6ca;        /* body paragraphs */
@@ -54,7 +55,7 @@
   /* --- typefaces -------------------------------------------------------- */
   --f-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --f-mono: 'IBM Plex Mono', monospace;
-  --f-arabic: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --f-arabic: system-ui, sans-serif; /* until the page has loaded: see .fonts-late */
   --f-body: 'Inter', system-ui, sans-serif;
 
   /* --- fluid type scale -------------------------------------------------
@@ -92,7 +93,6 @@
   --d-count: 1100ms;
   --d-toggle: 260ms;
   --d-faq: 420ms;
-  --d-lens: 500ms;
 
   /* The HUD's translucent material. Held as tokens so a preference query can
      turn it solid without reaching into the component. */
@@ -109,6 +109,12 @@
      colour response intact: quieter feedback, not absent feedback. */
   --press-scale: 0.97;
   --press-ms: 90ms;
+}
+
+@media (max-width: 560px) {
+  :root {
+    --hud-h: 50px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -143,4 +149,39 @@
     --hairline-strong: rgba(233, 233, 237, 0.42);
     --hairline-soft: rgba(233, 233, 237, 0.26);
   }
+}
+
+/* Labels set for a desk are too small to read at arm's length on a phone. */
+@media (max-width: 560px) {
+  :root {
+    --t-eyebrow: 12px;
+  }
+}
+
+/* Arabic, and Rain Breeze's own faces in Exhibit 01. Nothing on the first screen
+   uses them, so the class goes on after load and they never hold up the text
+   people came to read. Both files are variable; SIL Open Font License. */
+@font-face {
+  font-family: 'Archivo';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../assets/fonts/archivo-var-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193;
+}
+
+@font-face {
+  font-family: 'Cairo';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../assets/fonts/cairo-var-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+:root {
+  --f-rain: system-ui, sans-serif;
+}
+
+:root.fonts-late {
+  --f-rain: 'Archivo', system-ui, sans-serif;
+  --f-arabic: 'Cairo', 'Archivo', system-ui, sans-serif;
 }

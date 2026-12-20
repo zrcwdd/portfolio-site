@@ -2,9 +2,11 @@
 /**
  * 1. Hero (#top)
  *
- * Full-height, centred. The only live thing here is the Salalah clock.
+ * Full-height, centred. The headline's letters answer the pointer; the Salalah
+ * clock is real.
  */
 import { asset } from '../lib/paths';
+import { meta } from '../config';
 ---
 
 <section id="top" class="hero">
@@ -15,16 +17,34 @@ import { asset } from '../lib/paths';
       <img src={asset('img/wafito-mark.png')} alt="" width="17" height="17" />
       <span class="hero__brand">WafiTo</span>
       <span class="hero__rule"></span>
-      <span>Exhibit hall</span>
+      <span>Ibrahim Ismail</span>
       <span class="hero__slash">/</span>
       <span>Salalah, Oman</span>
     </div>
 
-    <h1 class="hero__h1">
-      <span data-wipe>Solutions built</span>
-      <span data-wipe>to fit</span>
-      <span data-wipe class="hero__accent">your needs.</span>
+    <h1 class="hero__h1" data-headline>
+      <span>Solutions built</span>
+      <span>to fit</span>
+      <span class="hero__accent">your needs.</span>
     </h1>
+
+    {/* No reveal on this one: it is the largest thing on a phone's first screen,
+        so fading it in would only make the page slower to read.
+
+        The concise personal introduction. It names the three areas the record
+        below actually evidences — front-end, brand, infrastructure — and
+        claims nothing that is not demonstrated further down the page. */}
+    <p class="hero__intro">
+      Front-end development, brand and creative direction, and the business systems most
+      projects discover too late — domain, DNS, business email and hosting. Three of the
+      sections below are working instruments rather than screenshots, and every project
+      carries its real status.
+    </p>
+
+    <div class="hero__go">
+      <a class="hero__work" href="#work">See the work <span aria-hidden="true">↓</span></a>
+      <a class="hero__wa" href={meta.whatsappHref} target="_blank" rel="noopener">WhatsApp <span aria-hidden="true">↗</span></a>
+    </div>
 
     <div data-split class="hero__split">
       <div data-rise class="hero__status">
@@ -42,7 +62,7 @@ import { asset } from '../lib/paths';
       {/* The line that remains is now the only thing on this rule, so it is no
           longer hidden on narrow screens — a bordered strip with nothing in it
           would read as a rendering fault. */}
-      <span>Three exhibits · four engagements · one person answering</span>
+      <span>Three working exhibits · selected work · Salalah, Oman</span>
     </div>
   </div>
 </section>
@@ -105,13 +125,85 @@ import { asset } from '../lib/paths';
     margin: 0 0 clamp(28px, 5vh, 54px);
   }
 
-  .hero__h1 span {
+  .hero__h1 > span {
     display: block;
+  }
+
+  /* Letters are split out by script, so the pointer can move them. */
+  .hero__h1 :global(.hl-word) {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .hero__h1 :global(.hl-letter) {
+    display: inline-block;
+  }
+
+  /* Runs from the first paint: the opening line must never wait for a script. */
+  :global(.js) .hero__h1 > span {
+    animation: hero-line 760ms var(--e-rise) both;
+  }
+
+  :global(.js) .hero__h1 > span:nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  :global(.js) .hero__h1 > span:nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  @keyframes hero-line {
+    from {
+      opacity: 0;
+      transform: translateY(0.24em);
+    }
   }
 
   .hero__accent {
     font-weight: 600;
     color: var(--a, #9184d9);
+  }
+
+  .hero__go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: clamp(26px, 4vh, 42px);
+  }
+
+  .hero__go a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding-inline: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: transform var(--press-ms) linear, background 200ms linear, border-color 200ms linear;
+  }
+
+  .hero__go a:active {
+    transform: scale(var(--press-scale));
+  }
+
+  .hero__work {
+    background: var(--a, #9184d9);
+    color: var(--bg);
+  }
+
+  .hero__work:hover {
+    background: var(--accent-hi);
+    color: var(--bg);
+  }
+
+  .hero__wa {
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .hero__wa:hover {
+    border-color: var(--a, #9184d9);
   }
 
   .hero__split {
@@ -172,9 +264,22 @@ import { asset } from '../lib/paths';
   .hero__next {
     color: var(--fg-3);
   }
+  .hero__intro {
+    font-size: clamp(13.5px, 1.25vw, 15.5px);
+    line-height: 1.75;
+    color: var(--fg-3);
+    max-width: 58ch;
+    /* The h1's bottom margin used to be the whole gap before the clock row.
+       With the intro sitting between them, that spacing has to be restored on
+       this side or the clock crowds the last line. */
+    margin: clamp(18px, 2.6vh, 28px) 0 clamp(26px, 4vh, 42px);
+  }
 </style>
 
 <script>
+  import { initHeadline } from '../scripts/headline';
+  initHeadline();
+
   // The Salalah clock. Asia/Muscat is the correct IANA zone — no Salalah zone
   // string exists. en-GB + hour12:false gives the 24-hour HH:MM:SS the design
   // shows; tabular-nums stops the row twitching as digits change.

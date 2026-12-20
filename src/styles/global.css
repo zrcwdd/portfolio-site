@@ -95,7 +95,7 @@ li a,
 
 /* --- page shell -------------------------------------------------------- */
 
-/* Sits above the fixed lens layer and clears the fixed HUD. */
+/* Sits above the fixed field layer and clears the fixed HUD. */
 .shell {
   position: relative;
   z-index: 1;
@@ -113,7 +113,18 @@ li a,
 }
 
 .section--alt {
-  background: var(--bg-alt);
+  background: var(--bg-alt-veil);
+}
+
+/* More contrast means no moving lines behind the copy. */
+@media (prefers-contrast: more) {
+  .section--alt {
+    background: var(--bg-alt);
+  }
+
+  [data-field] {
+    display: none;
+  }
 }
 
 
@@ -298,7 +309,7 @@ details[open] > *:not(summary) {
 }
 
 /* --- reduced motion -----------------------------------------------------
-   Reveals land at their final state, the live pulse and lens drift stop, and
+   Reveals land at their final state, the live pulse and the field stop, and
    every transition collapses. The JS honours the same query: the seam opens at
    50% with no hint, and the counters jump to their final values. */
 @media (prefers-reduced-motion: reduce) {

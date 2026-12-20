@@ -1,0 +1,33 @@
+---
+/**
+ * The field — section 0. A live survey grid behind the whole page.
+ *
+ * Decorative, so it is aria-hidden and takes no pointer events: the script
+ * listens on the window instead. Starts at opacity 0 and is faded in once the
+ * first frame exists. Under reduced motion it is not drawn at all.
+ */
+---
+
+<canvas class="field" data-field aria-hidden="true"></canvas>
+
+<style>
+  .field {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 0;
+    width: 100vw;
+    /* lvh: a phone's collapsing address bar must not resize the canvas. */
+    height: 100vh;
+    height: 100lvh;
+    max-width: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1200ms linear;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .field {
+      display: none;
+    }
+  }
+</style>

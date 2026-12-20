@@ -1,0 +1,194 @@
+---
+/**
+ * A case study's process images as a sideways strip.
+ *
+ * Native horizontal scrolling with snap points: swipe, trackpad, arrow keys and
+ * the two buttons all work, and nothing touches the page's own scroll. On a wide
+ * screen frames share one 16:9 box, and a wider or taller image sits on its own
+ * ground colour. On a phone every frame has one height and its natural width, so
+ * a wide diagram runs past the edge and is swiped along instead of shrunk.
+ */
+import type { Slot } from '../data/records';
+import ImageSlot from './ImageSlot.astro';
+
+interface Props {
+  slots: Slot[];
+  label: string;
+}
+const { slots, label } = Astro.props;
+const ratio = (r: string) => r.split('/').map(Number).reduce((a, b) => a / b);
+const two = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="film" data-film>
+  <div class="film__track" data-film-track tabindex="0" role="group" aria-label={label}>
+    {slots.map((s) => (
+      <figure class="film__frame" data-film-frame style={`--r: ${ratio(s.ratio).toFixed(4)};${s.ground ? ` --ground: ${s.ground};` : ''}`}>
+        <ImageSlot ratio={s.ratio} alt={s.alt} img={s.img} />
+        {s.caption && <figcaption>{s.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+  <div class="film__bar" data-film-bar hidden>
+    <span class="film__count"><span data-film-now>01</span> / {two(slots.length)}</span>
+    <span class="film__rail" aria-hidden="true">
+      <span data-film-rail style={`width:${100 / slots.length}%`}></span>
+    </span>
+    <button type="button" data-film-prev aria-label="Previous image">←</button>
+    <button type="button" data-film-next aria-label="Next image">→</button>
+  </div>
+</div>
+
+<script>
+  import { reducedMotion } from '../scripts/ticker';
+
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const track = $('[data-film-track]');
+    const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-film-frame]'));
+    const prev = $<HTMLButtonElement>('[data-film-prev]');
+    const next = $<HTMLButtonElement>('[data-film-next]');
+    const now = $('[data-film-now]');
+    const rail = $('[data-film-rail]');
+    let index = -1;
+
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const k = max > 0 ? track.scrollLeft / max : 0;
+      // Frames differ in width on a phone, so find the one at the left edge.
+      const starts = frames.map((f) => Math.abs(f.offsetLeft - frames[0].offsetLeft - track.scrollLeft));
+      const i = max > 0 && track.scrollLeft > max - 2 ? frames.length - 1 : starts.indexOf(Math.min(...starts));
+      rail.style.transform = `translateX(${k * (frames.length - 1) * 100}%)`;
+      if (i === index) return;
+      index = i;
+      now.textContent = String(i + 1).padStart(2, '0');
+      prev.disabled = i === 0;
+      next.disabled = i === frames.length - 1;
+    };
+    const go = (i: number) => {
+      const f = frames[Math.max(0, Math.min(frames.length - 1, i))];
+      track.scrollTo({
+        left: f.offsetLeft - frames[0].offsetLeft,
+        behavior: reducedMotion() ? 'auto' : 'smooth',
+      });
+    };
+
+    prev.addEventListener('click', () => go(index - 1));
+    next.addEventListener('click', () => go(index + 1));
+    track.addEventListener('scroll', sync, { passive: true });
+    $('[data-film-bar]').hidden = false;
+    sync();
+  });
+</script>
+
+<style>
+  .film__track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .film__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Short of full width, so the next frame always shows its edge. */
+  .film__frame {
+    flex: 0 0 90%;
+    scroll-snap-align: start;
+  }
+
+  .film__frame :global(.slot) {
+    aspect-ratio: 16 / 9 !important;
+    background: var(--ground, transparent);
+  }
+
+  .film__frame :global(.slot img) {
+    object-fit: contain !important;
+  }
+
+  .film__frame figcaption {
+    margin-top: 11px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--fg-4);
+  }
+
+  @media (max-width: 700px) {
+    .film {
+      margin-inline: calc(var(--pad-inline) * -1);
+    }
+
+    .film__track {
+      padding-inline: var(--pad-inline);
+      scroll-padding-inline: var(--pad-inline);
+      scroll-snap-type: x proximity;
+    }
+
+    .film__frame {
+      flex: 0 0 auto;
+      width: calc(230px * var(--r));
+    }
+
+    .film__frame :global(.slot) {
+      aspect-ratio: var(--r) !important;
+    }
+
+    .film__frame figcaption {
+      max-width: 300px;
+    }
+
+    .film__bar {
+      margin-inline: var(--pad-inline);
+    }
+  }
+
+  .film__bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--fg-4);
+  }
+
+  .film__bar[hidden] {
+    display: none;
+  }
+
+  .film__rail {
+    flex: 1;
+    height: 1px;
+    background: var(--hairline);
+  }
+
+  .film__rail span {
+    display: block;
+    height: 1px;
+    background: var(--a, #9184d9);
+  }
+
+  .film__bar button {
+    width: 40px;
+    height: 36px;
+    background: transparent;
+    border: 1px solid var(--hairline-strong);
+    color: var(--fg-2);
+    cursor: pointer;
+  }
+
+  .film__bar button:hover:not(:disabled) {
+    border-color: var(--a, #9184d9);
+    color: var(--accent-hi);
+  }
+
+  .film__bar button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+</style>

@@ -1,0 +1,191 @@
+---
+/**
+ * The live Sahal website, driven by the cursor.
+ *
+ * Up and down reads the page, across turns day into night, and the phone stays
+ * on the same place as the desktop. With no mouse, the page reads itself as the
+ * visitor scrolls past, and a finger drags the theme. Real captures of
+ * sahalgs.com; the link below goes to the real thing.
+ */
+import { asset } from '../lib/paths';
+
+interface Props {
+  alt: string;
+  href: string;
+}
+const { alt, href } = Astro.props;
+const host = new URL(href).host;
+
+const set = (slug: string, ext: string, widths: number[]) =>
+  widths.map((w) => `${asset(`img/work/${slug}-${w}.${ext}`)} ${w}w`).join(', ');
+const devices = [
+  { name: 'desk', w: 1440, h: 6237, widths: [480, 740, 1000, 1480], sizes: '(min-width: 900px) 660px, 88vw' },
+  { name: 'phone', w: 780, h: 11700, widths: [480, 740], sizes: '(max-width: 560px) 46vw, 160px' },
+] as const;
+---
+
+<div class="scr" data-screen data-cursor="Read · Day / Night">
+  {
+    devices.map((d) => (
+      <div class={`scr__${d.name}`}>
+        {d.name === 'desk' && <div class="scr__chrome" aria-hidden="true">{host}</div>}
+        <div class="scr__view">
+          {(['light', 'dark'] as const).map((theme) => (
+            <div class:list={['scr__layer', { 'scr__layer--dark': theme === 'dark' }]} data-screen-layer={theme}>
+              <picture>
+                <source type="image/avif" srcset={set(`sahal-site-${d.name}-${theme}`, 'avif', [...d.widths])} sizes={d.sizes} />
+                <source type="image/webp" srcset={set(`sahal-site-${d.name}-${theme}`, 'webp', [...d.widths])} sizes={d.sizes} />
+                <img
+                  data-screen-page
+                  src={asset(`img/work/sahal-site-${d.name}-${theme}-480.jpg`)}
+                  alt={d.name === 'desk' && theme === 'light' ? alt : ''}
+                  width={d.w}
+                  height={d.h}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          ))}
+          {d.name === 'desk' && <span class="scr__bar" data-screen-bar aria-hidden="true" />}
+        </div>
+      </div>
+    ))
+  }
+  <div
+    class="scr__grip"
+    data-screen-grip
+    role="slider"
+    tabindex="0"
+    aria-label="Light and dark theme"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="60"
+    aria-valuetext="60% light"
+  >
+    <span>Day</span><span aria-hidden="true">↔</span><span>Night</span>
+  </div>
+</div>
+<p class="scr__link">
+  <a class="prose-link" href={href} target="_blank" rel="noopener">Open {host} <span aria-hidden="true">↗</span></a>
+</p>
+
+<script>
+  import { initScreen } from '../scripts/screen';
+  import { whenNear } from '../scripts/ticker';
+
+  const screen = document.querySelector('[data-screen]');
+  if (screen) whenNear(screen, initScreen);
+</script>
+
+<style>
+  .scr {
+    --split: 60%;
+    position: relative;
+    padding-bottom: 7%;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .scr__desk {
+    width: 90%;
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-rig);
+  }
+
+  .scr__chrome {
+    padding: 7px 12px;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--hairline);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--fg-4);
+  }
+
+  .scr__view {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+  }
+
+  .scr__phone {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 20%;
+    border: 5px solid var(--bg);
+    outline: 1px solid var(--hairline-strong);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .scr__phone .scr__view {
+    aspect-ratio: 9 / 19;
+  }
+
+  .scr__layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .scr__layer--dark {
+    clip-path: inset(0 0 0 60%);
+  }
+
+  .scr__layer img {
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .scr__bar {
+    position: absolute;
+    inset-block: 0;
+    left: 60%;
+    width: 1px;
+    background: #9aaea6;
+    pointer-events: none;
+  }
+
+  .scr__grip {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    gap: 12px;
+    padding: 9px 13px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+
+  .scr__link {
+    margin-top: 16px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 560px) {
+    /* The phone capture is the one people can read on a phone. */
+    .scr {
+      padding-bottom: 46%;
+    }
+
+    .scr__desk {
+      width: 100%;
+    }
+
+    .scr__phone {
+      width: 46%;
+    }
+
+    .scr__grip {
+      bottom: 12px;
+      font-size: 11px;
+    }
+  }
+</style>

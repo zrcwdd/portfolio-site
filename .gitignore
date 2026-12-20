@@ -27,3 +27,21 @@ design/_ds/
 # The prompt used to brief the build. Left out of the repo by default; add it
 # back if you would rather show the working.
 INIT_PROMPT.md
+
+# Personal CV material — not part of the site, and not for a public repo.
+cv/
+
+# Working notes: agent rules and planning. Kept on this machine only.
+CLAUDE.md
+docs/PORTFOLIO-PLAN.md
+
+# Encoded while choosing episodes, not chosen. src/data/reels.ts lists the ones
+# that ship.
+src/assets/reels/reel-48.*
+src/assets/reels/reel-52.*
+src/assets/reels/reel-56.*
+
+# Captures from sections that are no longer on the page.
+public/img/work/rainbreeze-ar-*
+public/img/work/rainbreeze-en-*
+public/img/work/wtpw-home-*

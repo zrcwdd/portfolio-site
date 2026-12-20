@@ -1,0 +1,149 @@
+---
+/**
+ * The Khalid episodes, side by side and playing.
+ *
+ * Silent until asked: pressing one restarts it with sound and stops the rest.
+ * Which episodes appear is set by `node tools/pick-reels.mjs`.
+ */
+import { reels as list } from '../data/reels';
+---
+
+{
+  list.length > 0 && (
+    <div class="reels" data-reels data-wipe>
+      <div class="reels__stage" data-reels-stage style={`--n: ${list.length};`}>
+        {list.map((r, i) => (
+          <button
+            type="button"
+            class="reel"
+            data-reel
+            data-k={i - (list.length - 1) / 2}
+            data-at={r.at}
+            data-cursor="Listen"
+            aria-pressed="false"
+            aria-label={`${r.title}, in Arabic. Play with sound`}
+          >
+            <video
+              muted
+              loop
+              playsinline
+              preload="none"
+              width="540"
+              height="960"
+              data-poster={r.poster}
+              data-src={r.video}
+            />
+            <span class="reel__foot" aria-hidden="true">
+              <span>{r.title}</span>
+              <span data-reel-sound>Sound off</span>
+            </span>
+            <span class="reel__bar" data-reel-bar aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { initReels } from '../scripts/reels';
+  initReels();
+</script>
+
+<style>
+  .reels {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .reels__stage {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    justify-content: center;
+    gap: 14px;
+    perspective: 1400px;
+    padding: 26px 0;
+  }
+
+  .reel {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    padding: 0;
+    border: 1px solid var(--hairline-strong);
+    background: #f4ede2;
+    text-align: start;
+    cursor: pointer;
+    transition: opacity 320ms var(--e-rise), border-color 320ms linear;
+  }
+
+  .reel video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+  }
+
+  .reels__stage:global(.has-sound) .reel:not([aria-pressed='true']) {
+    opacity: 0.32;
+  }
+
+  .reel[aria-pressed='true'] {
+    border-color: var(--a, #9184d9);
+  }
+
+  .reel__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    background: var(--bg);
+    color: var(--fg-4);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  @media (hover: none) {
+    .reel__foot {
+      font-size: 11px;
+    }
+  }
+
+  .reel__foot span:first-child {
+    color: var(--fg-2);
+  }
+
+  .reel__bar {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--a, #9184d9);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* One at a time on a phone: swipe, and the one in the middle plays. */
+  @media (max-width: 900px) {
+    .reels {
+      margin-inline: calc(var(--pad-inline) * -1);
+    }
+
+    .reels__stage {
+      display: flex;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      perspective: none;
+      padding: 12px max(var(--pad-inline), calc(50vw - min(37vw, 150px)));
+    }
+
+    .reel {
+      flex: 0 0 min(74vw, 300px);
+      scroll-snap-align: center;
+    }
+  }
+</style>
