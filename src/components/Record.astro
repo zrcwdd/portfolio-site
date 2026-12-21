@@ -126,6 +126,14 @@ import ReelWall from './ReelWall.astro';
             </p>
           )}
 
+          {r.caseStudy && (
+            <p class="rec__case">
+              <a class="prose-link" href={r.caseStudy.href} target="_blank" rel="noopener">
+                {r.caseStudy.label} <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+          )}
+
           {r.footnote && <p class="rec__footnote">{r.footnote}</p>}
         </div>
 
@@ -422,6 +430,16 @@ import ReelWall from './ReelWall.astro';
     margin-inline-end: 7px;
   }
 
+  .rec__case {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 18px 0 0;
+  }
+
+  .rec__case a {
+    color: var(--fg);
+  }
+
   .rec__more,
   .rec__read {
     display: none;
@@ -487,8 +505,20 @@ import ReelWall from './ReelWall.astro';
       order: 6;
     }
 
-    .rec__footnote {
+    .rec__case {
       order: 7;
+      font-size: 15.5px;
+    }
+
+    .rec__case a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
+      min-height: 44px;
+    }
+
+    .rec__footnote {
+      order: 8;
     }
 
     .rec__body {

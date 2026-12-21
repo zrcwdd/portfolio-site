@@ -83,6 +83,8 @@ export interface Record {
   chips: string[];
   /** Concrete tools and technologies, kept separate from capabilities. */
   tools?: string[];
+  /** A longer write-up of the project, published elsewhere. */
+  caseStudy?: { href: string; label: string };
   /** Limits, permissions and anything that would otherwise be implied. */
   footnote?: string;
 }
@@ -222,7 +224,7 @@ export const records: Record[] = [
       { k: 'Platforms', v: 'Reels · TikTok' },
       { k: 'Videos', v: '59 finished · 35–60 seconds' },
       { k: 'Format', v: '1080×1920 at 30 fps' },
-      { k: 'Measured results', v: null },
+      { k: 'Results', v: '1.6M+ Instagram views in the last 60 days' },
     ],
     client: '«لماذا يربح السامّون؟»',
     mood: '#c9a45c',
@@ -258,8 +260,12 @@ export const records: Record[] = [
       'Arabic Localisation',
     ],
     tools: ['HTML/SVG animation', 'Playwright', 'ffmpeg', 'ElevenLabs', 'CapCut'],
+    caseStudy: {
+      href: 'https://github.com/zrcwdd/arabic-reels-pipeline',
+      label: 'Read the case study on GitHub',
+    },
     footnote:
-      'No engagement or sales figures appear here because none have been measured yet. The animation pipeline was built by an AI coding agent to my specification: I wrote the formula, the scripts and the narrator spec, directed the iterations and fixed the timing — I did not hand-write that code, and I am not a trained animator. No voice cloning and no model training were involved.',
+      'The views are for the whole account, on Instagram only, from its Insights dashboard on 21 December 2026. Claude Code writes the first draft of each script and I rewrite it in natural Khaleeji Arabic. It also built the animation pipeline to my specification: I wrote the formula and the narrator spec, directed the iterations and fixed the timing — I did not hand-write that code, and I am not a trained animator. No voice cloning and no model training were involved.',
   },
 
   /* ----- compact entries ------------------------------------------------- */
