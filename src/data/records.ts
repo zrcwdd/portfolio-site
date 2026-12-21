@@ -222,7 +222,7 @@ export const records: Record[] = [
       { k: 'Book', v: '301 pages · 26 behaviours' },
       { k: 'Audience', v: 'Saudi & Gulf readers' },
       { k: 'Platforms', v: 'Reels · TikTok' },
-      { k: 'Videos', v: '59 finished · 35–60 seconds' },
+      { k: 'Videos', v: '75+ finished · 35–60 seconds' },
       { k: 'Format', v: '1080×1920 at 30 fps' },
       { k: 'Results', v: '1.6M+ Instagram views in the last 60 days' },
     ],
