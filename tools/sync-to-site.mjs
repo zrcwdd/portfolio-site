@@ -1,5 +1,11 @@
 /**
- * Sync dist/ into the live site tree as site/work/.
+ * Sync the /work page into the live site tree: new-page/work.html -> site/work.html
+ * and new-page/work/ -> site/work/.
+ *
+ * Since 26 Dec 2026 the page is the hand-written one in new-page/ (plain HTML,
+ * CSS and JS, no build step; see new-page/START-HERE.md). The Astro build in
+ * dist/ is the OLD page and is never copied any more, so a later `npm run build`
+ * followed by this script cannot bring the old page back.
  *
  * The parent site is hand-written static HTML deployed by direct wrangler
  * upload — there is no build step and no git repo. So this page builds here and
@@ -26,7 +32,9 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = join(ROOT, 'dist');
+const SRC = join(ROOT, 'new-page');
+const SRC_PAGE = join(SRC, 'work.html');
+const SRC_DIR = join(SRC, 'work');
 const SITE = resolve(ROOT, '..', 'handoff', 'site');
 const TARGET = join(SITE, 'work');
 
@@ -49,8 +57,8 @@ async function exists(p) {
 }
 
 async function main() {
-  if (!(await exists(DIST))) {
-    throw new Error('dist/ not found — run `npm run build` first.');
+  for (const f of [SRC_PAGE, SRC_DIR]) {
+    if (!(await exists(f))) throw new Error(`Refusing to sync: ${f} is missing.`);
   }
 
   for (const f of FINGERPRINT) {
@@ -77,12 +85,12 @@ async function main() {
       else files.push(r);
     }
   };
-  await walk(DIST);
+  await walk(SRC_DIR);
 
   const had = await exists(TARGET);
-  console.log(`${WRITE ? 'SYNC' : 'DRY RUN'}  ${DIST}\n     -> ${TARGET}${had ? '  (replacing)' : '  (new)'}\n`);
+  console.log(`${WRITE ? 'SYNC' : 'DRY RUN'}  ${SRC}\n     -> ${SITE}/work.html + ${TARGET}${had ? '  (replacing)' : '  (new)'}\n`);
   for (const f of files.sort()) console.log(`  work/${f}`);
-  console.log(`\n  ${files.length} files`);
+  console.log(`  work.html\n\n  ${files.length + 1} files`);
 
   const hasFn = await exists(FN_SRC);
   if (hasFn) {
@@ -98,19 +106,11 @@ async function main() {
   if (WRITE) {
     await rm(TARGET, { recursive: true, force: true });
     await mkdir(TARGET, { recursive: true });
-    await cp(DIST, TARGET, { recursive: true });
-
-    // The page itself goes in as a FLAT FILE beside the parent's own
-    // about.html / contact.html, not as work/index.html.
-    //
-    // This is not cosmetic. Cloudflare Pages 308s a directory index to its
-    // trailing-slash form, so work/index.html would make /work redirect to
-    // /work/ — the exact opposite of the convention every other route on this
-    // site follows (/about/ 308s to /about), and it would contradict the
-    // canonical URL. As work.html it is served at /work with a 200, and the
-    // assets still resolve out of the work/ directory next to it.
-    await cp(join(TARGET, 'index.html'), join(SITE, 'work.html'));
-    await rm(join(TARGET, 'index.html'), { force: true });
+    await cp(SRC_DIR, TARGET, { recursive: true });
+    // The page goes in as a FLAT FILE beside about.html / contact.html, not as
+    // work/index.html: Cloudflare Pages would 308 /work to /work/ for a
+    // directory index, which contradicts the canonical URL.
+    await cp(SRC_PAGE, join(SITE, 'work.html'));
 
     if (hasFn) {
       await rm(FN_TARGET, { recursive: true, force: true });

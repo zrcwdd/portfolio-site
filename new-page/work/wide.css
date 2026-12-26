@@ -1,0 +1,228 @@
+/* The wide screen has its own page too. Same words, same colours: made for a mouse and a lot of width.
+   Nothing is pinned. What moves is moved by the mouse, or runs once on arrival. */
+:root{--gut:clamp(36px,3.4vw,72px);--rail:0px;--hud:0px}
+.wrap{max-width:1760px}
+.trunk,.node{display:none!important}
+.sec{padding-block:clamp(76px,6.6vw,124px)}
+.hero{padding-block:0}
+h2,.big{font-size:clamp(60px,7.2vw,136px);line-height:.95;letter-spacing:-.052em}
+.hd{margin-bottom:clamp(20px,1.9vw,34px);font-size:15px}
+.lead{font-size:clamp(18px,1.55vw,27px);line-height:1.5;letter-spacing:-.01em}
+.btn{min-height:58px;padding:0 26px;border-radius:14px;font-size:17px}
+
+/* ---- the first screen: the headline from edge to edge, and five working pieces that answer the mouse ---- */
+.track-h,.pin{height:auto;position:relative;overflow:visible}
+.pin::before{background:radial-gradient(60% 60% at 72% 70%,#9184d92e,#9184d900 72%)}
+.hgrid{--rh:290;--h1:min((100vw - 2*var(--gut))/8.62,17.4svh,250px);display:flex;flex-direction:column;max-width:none;height:100svh;min-height:600px;max-height:1240px;padding-top:70px;padding-bottom:88px}
+.top{max-width:none;height:66px}
+.me{font-size:15px}
+.obj{position:static;margin:0;perspective:none;flex:none}
+.asm{position:relative;left:auto;top:auto;width:auto;height:auto;margin:0;transform:none}
+.sh.s3{position:relative;inset:auto;padding:0;border-radius:0;overflow:visible}
+.s3 .pl{display:none}
+.h1{font-size:var(--h1);line-height:.96;letter-spacing:-.045em;white-space:nowrap}
+.h1 em{display:block}
+.hgo{position:absolute;right:var(--gut);top:calc(70px + var(--hh,250px) - 62px);z-index:3}
+.hgo .btn{flex:none;white-space:nowrap}
+.fit{--up:0px;--reel:min(var(--rh)*1px + var(--up),62vw);--big:1.03;--a1:1fr;--a2:1.5fr;--a3:.95fr;--b1:3fr;position:relative;z-index:4;flex:1 1 0;min-height:200px;display:grid;gap:10px;margin:clamp(26px,3.6svh,48px) calc(var(--gut)*-1 + 10px) 0;user-select:none;-webkit-user-select:none;
+grid-template:minmax(0,var(--b1)) minmax(0,7fr)/minmax(0,var(--a1)) minmax(0,var(--a2)) minmax(0,var(--a3)) calc(var(--reel)*.5625)}
+/* two low pieces on top of the yard, a tall one leaning against both, and the reel standing up past all of them */
+.f-seam{grid-area:1/1}.f-stack{grid-area:1/2}.f-cells{grid-area:2/1/3/3}.f-mail{grid-area:1/3/3/4}.f-reel{grid-area:1/4/3/5}
+.fit:has(.f-seam.now){--a1:1.5fr;--a2:1.25fr;--a3:.7fr}.fit:has(.f-stack.now){--a1:.75fr;--a2:1.95fr;--a3:.75fr}.fit:has(.f-mail.now){--a1:.8fr;--a2:1.25fr;--a3:1.4fr}.fit:has(.f-cells.now){--b1:2.3fr;--a3:.75fr}
+.fc{display:contents}
+.ft{position:relative;min-width:0;min-height:0;display:block;overflow:hidden;border-radius:18px;background:#101220;text-decoration:none;color:var(--fg2);transition:opacity .5s}
+/* the reel keeps its own shape, so nothing of it is ever cut away */
+.ft.f-reel{place-self:end;z-index:2;width:calc(var(--reel)*.5625);height:var(--reel);transform-origin:100% 100%}
+.ft.f-reel.now{transform:scale(1.03)}
+.ft.f-reel.tall{transform:scale(var(--big));box-shadow:0 0 0 10px var(--bg),0 -20px 80px #000b}
+/* with room beside the second line of the headline, the reel rises into it and the buttons stand in a row between the two. In a squarer window that gap is too narrow for the row: they stack there, low enough to stay under the headline's border */
+@media (min-width:1200px) and (min-aspect-ratio:3/2){.fit{--up:calc(var(--h1)*.8);--big:1.1}.hgo{--rw:calc((var(--rh)*1px + var(--h1)*.8)*.5625);left:calc(var(--gut) + var(--h1)*5.01 + 18px);right:max(var(--rw) + 50px,var(--rw)*1.1 + 26px);top:calc(70px + var(--hh,250px) - var(--h1)*.96);height:118px;flex-wrap:wrap;justify-content:flex-end;align-content:flex-end;gap:8px 10px;pointer-events:none}.hgo .btn{width:156px;min-height:52px;padding:0;font-size:16px;pointer-events:auto}.hgo.two{margin-top:16px}}
+.ft::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #e9e9ed24;transition:box-shadow .4s;background:radial-gradient(340px circle at calc(var(--mx,-2000)*1px) calc(var(--my,-2000)*1px),#c8c2ee30,#c8c2ee00)}
+.ft.now::after,.ft:focus-visible::after{box-shadow:inset 0 0 0 1.5px var(--a)}
+.f-reel :is(video,.hold){position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.f-stack ol{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/auto auto auto;align-items:center;justify-content:space-between;padding:10px clamp(18px,1.7vw,34px)}
+@media (max-width:1199px){.f-stack ol{grid-template:1fr 1fr 1fr/auto auto}}
+.f-stack li{display:flex;align-items:center;gap:14px;font-size:clamp(14px,1.15vw,21px);line-height:1;letter-spacing:-.02em;color:var(--fg4);white-space:nowrap;transition:color .25s}
+.f-stack li::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--dim);transition:background-color .25s,box-shadow .25s}
+.f-stack li.lit{color:var(--fg)}.f-stack li.lit::before{background:var(--a);box-shadow:0 0 14px #9184d9}
+.f-seam{--q:50%}
+.f-seam span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,3.3vw,66px);line-height:1;letter-spacing:-.045em;color:var(--fg)}
+.f-seam .ar{background:var(--a);color:var(--bg);clip-path:inset(0 0 0 var(--q));font-family:Alexandria,sans-serif;letter-spacing:0}
+.f-seam .ar b{font-weight:600}
+.mg{--ew:clamp(38px,3.1vw,62px);--gt:8px;--rp:14px;inset:14px 0 44px}.mg u{border-radius:4px}.mg b{border-radius:14px;box-shadow:0 0 0 2.5px #fff}
+/* as large as the tile is tall: the page and the lifted box are always in the picture */
+.f-cells{container-type:size}.yd{bottom:26px;left:50%;width:min(100%,calc((100cqh - 44px)*4.2));transform:translateX(-50%)}.yd-n,.mg-n{left:0;right:0;bottom:12px;text-align:center;font-size:clamp(12.5px,.95vw,16px)}
+/* on arrival they are set down one after another */
+.fit.pre .ft{opacity:0;transform:translateY(34px)}.f-stack{transition-delay:.08s}.f-cells{transition-delay:.16s}.f-mail{transition-delay:.24s}.fit.pre .f-reel{transition-delay:.32s}
+
+
+
+/* ---- Rain Breeze: its name crosses over, and the site runs from edge to edge ---- */
+.go span{display:block;width:max-content;transform:translate3d(calc(var(--s,0)*1px),0,0);will-change:transform}
+.ends{font-size:16px;margin-bottom:16px}
+.bleed,.seam,.cmp{width:100vw;margin-left:calc(50% - 50vw);border-radius:0!important;box-shadow:none!important}
+.grip{width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%}
+.cap{font-size:15px;margin-top:20px}
+
+/* ---- MailTrace: violet to the edges, its rating beside its name, and the four gates under both ---- */
+.mt{display:flex;gap:6vw;align-items:flex-end;justify-content:space-between;margin-bottom:clamp(44px,4.2vw,76px)}
+.mt .rh{display:block;margin:0;flex:1.25 1 0}.mt .rh .lead{margin-top:22px;max-width:25em}
+.won{flex:none}.won span{font-size:15.5px}
+.won b{font-size:min(15.4vw,290px);line-height:.8;margin:14px 0 20px -.05em}
+.trace{--h:clamp(170px,27svh,280px);--gw:18px;--ew:84px;margin-inline:calc(var(--gut)*-.8)}
+.trace li>b{margin-top:20px;font-size:17px}.trace svg{stroke-width:2}
+.tlens i{width:57%;border-radius:20px;box-shadow:0 0 0 3px #fff,0 24px 70px #1b164a66}
+.mtf{display:flex;align-items:flex-end;gap:4vw;margin-top:clamp(38px,3.6vw,66px)}
+#mailtrace .facts{flex:1 1 0;margin:0}#mailtrace .facts dl{margin:0}#mailtrace .facts dl>div{padding-bottom:0;flex-basis:45%}
+#mailtrace .btn{background:#0b0c14;color:var(--fg);min-height:66px;padding:0 34px;font-size:19px;border-radius:18px}#mailtrace .btn:hover{background:#1d1a3a}
+
+/* ---- the Sahal identity: name on one side, the mark on the other, then the drawings, then the words ---- */
+#work{display:flex;flex-wrap:wrap;background:var(--alt)}
+#work>*{flex:0 0 100%}
+#work>:nth-child(2){flex:0 0 50%;display:flex;align-items:flex-end;padding-bottom:8px}
+#work .rh{display:block;margin:0}
+#work .rh .big{font-size:clamp(54px,6.1vw,116px);margin-bottom:26px}
+#work>.mark{flex:1 1 0;height:clamp(300px,44svh,500px);margin:0;padding:0;border-radius:28px 0 0 28px}
+#work .mark svg{width:58%;max-width:520px}
+#sahal-site{margin-top:clamp(40px,3.6vw,66px)}
+.film{margin-top:clamp(36px,3.4vw,60px);margin-bottom:clamp(44px,4vw,74px)}
+.film .track{gap:14px;cursor:grab}
+.film .track:active,.mot:active{cursor:grabbing}
+.track{--e:var(--gut)}
+.film .track img{height:clamp(210px,33svh,360px);border-radius:16px;pointer-events:none}
+.film .track figcaption{font-size:16.5px;letter-spacing:-.01em;color:var(--fg3);margin-top:14px}
+.fbar button{width:66px;height:58px;border-radius:16px;font-size:21px}
+.fbar button:not(:disabled):hover{background:var(--a);color:var(--bg)}
+.rh{display:flex;gap:6vw;align-items:flex-end;margin-bottom:clamp(30px,3vw,56px)}
+.rh .big{flex:1.6 1 0}.rh .lead{flex:1 1 0}
+.fl{font-size:15px}
+.facts{margin-bottom:clamp(34px,3vw,56px)}
+.facts dl{border:0;display:flex;flex-wrap:wrap;gap:0;margin-bottom:-30px}
+.facts dl>div{flex:0 0 33.3%;display:block;border:0;padding:0 34px 30px 0}
+.facts dt{font-size:14.5px;line-height:1.5}
+.facts dd{font-size:clamp(19px,1.55vw,29px);line-height:1.22;letter-spacing:-.025em;font-weight:500;margin-top:6px}
+.facts .fl{margin-bottom:26px}
+/* the last line under each piece */
+.facts:has(+.tags){margin-bottom:clamp(26px,2.2vw,40px)}.tags{display:flex;align-items:center;justify-content:space-between;gap:20px 4vw;padding-top:24px}.tags .tools{margin:0}
+
+/* ---- the Sahal site: four large screens. Pull them along, or press the one at the side ---- */
+.scr{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-bottom:0}
+.mos{flex:0 0 100vw;margin-left:calc(50% - 50vw);border-radius:0;box-shadow:none!important}
+.mos::before{display:none!important}
+.mot{--mw:min(68vw,112svh);gap:3vw;padding:14px calc((100vw - var(--mw))/2) 74px;cursor:grab}
+.mot *{user-select:none;-webkit-user-select:none}
+.mo{position:relative;display:block;flex:0 0 var(--mw);padding:0;background:none;scroll-snap-align:center;transform:scale(.93)}
+.mo.here{transform:none}
+.mo:not(.here){cursor:pointer}
+.md{border-radius:18px;box-shadow:0 0 0 1px #e9e9ed2e,0 40px 100px #0008}
+.md .chrome{height:38px;padding:0 18px;font-size:14px}
+.mp{position:absolute;right:-2.4%;bottom:-46px;width:18.5%;border-radius:26px;box-shadow:0 0 0 1px #e9e9ed40,0 0 0 7px #1b1c30,0 30px 70px #000b}
+.mp .view{height:auto;aspect-ratio:600/1250}
+.mbar{flex:0 0 270px;margin:0}
+.dial{flex:1 1 0;height:66px;margin:0;border-radius:18px;font-size:17px;padding:0 28px}
+.dial input::-webkit-slider-thumb{width:62px;height:52px;margin:0 7px;border-radius:13px}
+.dial input::-moz-range-thumb{width:62px;height:52px;border-radius:13px}
+.open .btn,.tags .btn,.mtf .btn{white-space:nowrap;flex:none}
+.open{margin:0}.open .btn{min-height:66px;padding:0 30px;font-size:18px;border-radius:18px}
+
+/* ---- the book: its title across the screen, its number, and the reels held like a hand of cards ---- */
+#r-03{background:var(--bg);overflow:clip}
+.rh.ar{display:block}
+.book{font-size:min(5.8vw,104px);line-height:1.24;white-space:nowrap}#book .rh{margin-bottom:clamp(22px,2.2vw,40px)}
+#r-03 .rh .lead{margin-top:18px}
+#r-03 .facts dl{position:relative;padding-left:52%;min-height:19.5vw}
+#r-03 .facts dl>div{flex-basis:50%}
+#r-03 .facts dl>.top1{position:absolute;left:0;top:0;width:48%;padding:0}
+.hero-n b{font-size:min(17.6vw,330px);letter-spacing:-.075em;line-height:.84;margin:0 0 18px -.05em;font-variant-numeric:tabular-nums}
+.reels{display:flex;justify-content:center;gap:0;overflow:visible;padding:26px 0 84px;margin-bottom:0}
+.reel{--w:min(18.6vw,40svh,330px);flex:0 0 var(--w);max-width:none;margin:0 -.7vw;border-radius:22px;transform:translateY(calc(var(--o)*var(--o)*1.15vw*var(--open,1))) rotate(calc(var(--o)*4.6deg*var(--open,1))) translateX(calc(var(--o)*-94%*(1 - var(--open,1))));transform-origin:50% 100%;transition:filter .4s;box-shadow:0 0 0 1px #e9e9ed26,0 26px 60px #000a}
+.reel:nth-child(1){--o:-2}.reel:nth-child(2){--o:-1}.reel:nth-child(3){--o:0}.reel:nth-child(4){--o:1}.reel:nth-child(5){--o:2}
+.reels.shut{--open:0}
+.reel:hover,.reel:focus-visible,.reel[aria-pressed=true]{z-index:3;transform:translateY(-14px) scale(1.09)}
+.reels:hover .reel:not(:hover){filter:brightness(.55)}
+.rf{padding:26px 18px 18px;font-size:14px;background:linear-gradient(#0b0c1400,#0b0c14e6)}
+.rb{height:4px}
+.cmp{margin-top:0;margin-bottom:clamp(20px,1.8vw,32px)}
+.tools{font-size:15.5px}
+
+/* ---- the board, kept small: the number and its sixty-two containers on one side, the real screen on the other ---- */
+.yard{display:flex;align-items:center;gap:5vw}
+.ytop{flex:1 1 0}
+#more .big{font-size:clamp(46px,4.7vw,90px);line-height:.98}#more .lead{margin-top:18px}
+.one{margin:clamp(30px,3vw,54px) 0 18px}
+.one dt{font-size:14.5px}
+.one dd{font-size:clamp(26px,2.5vw,48px);line-height:1.1;letter-spacing:-.045em;margin-top:6px;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(16,1fr);gap:6px;max-width:none;margin:0}
+.cells i{height:auto;aspect-ratio:1.5;border-radius:4px;background:#e9e9ed1a;transition:background-color .7s}
+.cells i.hot{background:var(--hi)!important;transition-duration:.05s!important;transition-delay:0s!important}
+.board{flex:0 0 58%;width:58%;border-radius:18px;margin:0;transform:perspective(1800px) rotateX(calc(var(--ry,0)*1deg)) rotateY(calc(var(--rx,0)*1deg))}
+
+/* ---- about: one sentence that lights as you read it, and one under it ---- */
+.who{display:flex;gap:6vw;align-items:flex-end}
+.state{flex:2.5 1 0;font-size:clamp(42px,4.5vw,86px);line-height:1;letter-spacing:-.05em;text-wrap:wrap}
+.who .wt{flex:1 1 0;max-width:none;font-size:18px}
+
+/* ---- write to me: violet to the edges ---- */
+#contact{background:var(--a);color:var(--bg);padding-bottom:118px}
+#contact .hd,#contact .hint,#contact .foot,#contact .foot a,#contact .form label{color:#0b0c14}
+.cgrid{display:flex;flex-wrap:wrap;gap:clamp(38px,3.4vw,64px) 7vw}
+.ch{flex:0 0 100%}
+.ch h2{font-size:min(8.6vw,170px);line-height:.9;letter-spacing:-.058em}
+#contact .form{flex:1 1 100%;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+/* name and email share a row */
+.form>*{grid-column:1/-1}.form>:is([for=xf-name],#xf-name){grid-column:1}.form>:is([for=xf-email],#xf-email){grid-column:2}
+.form>:is([for=xf-name],[for=xf-email]){grid-row:1}.form>:is(#xf-name,#xf-email){grid-row:2}
+.form .feed{display:none}
+.form label{display:block;font-size:17px;font-weight:500;margin-top:26px}.form>:is([for=xf-name],[for=xf-email]){margin-top:0}
+.form input,.form textarea{display:block;background:none;border-radius:0;box-shadow:none;border-bottom:2px solid #0b0c14;color:#0b0c14;font-size:clamp(23px,1.9vw,36px);letter-spacing:-.03em;padding:6px 0 12px;min-height:56px;transition:box-shadow .25s}
+.form textarea{min-height:130px;resize:vertical}
+.form :is(input,textarea):hover{box-shadow:0 2px 0 #0b0c14}
+.form :is(input,textarea):focus{box-shadow:0 4px 0 #0b0c14}
+.acts{margin:34px 0 16px;gap:12px}
+.acts .btn{min-height:68px;border-radius:18px;font-size:19px;background:#0b0c14;color:var(--fg);position:relative;overflow:hidden;isolation:isolate}
+.acts [data-submit]{flex:2 1 260px}
+.acts [data-submit]::before{content:"";position:absolute;inset:0;z-index:-1;background:#3a3462;transform-origin:0 0;transform:scaleX(var(--done,0))}
+.acts .btn.line{background:none;color:#0b0c14;box-shadow:inset 0 0 0 2px #0b0c14}
+.acts .btn:not(.line):hover{background:#1d1a3a}.acts .btn.line:hover{background:#0b0c14;color:var(--fg)}
+#contact a:not(.btn){color:#0b0c14}
+.foot{display:flex;justify-content:space-between;margin-top:clamp(50px,4.6vw,86px);font-size:15.5px}
+
+/* ---- the bar at the foot is now a small island: where you are, and every chapter one press away ---- */
+.hud{inset:auto auto 18px 50%;transform:translateX(-50%);height:58px;padding:0 7px 0 18px;gap:10px;border:0;border-radius:22px;background:#1a1c31;box-shadow:0 0 0 1px #e9e9ed29,0 16px 46px #000a;font-size:15px}
+.hud nav{position:relative;gap:0;flex:none}
+.hud nav::before{content:"";position:absolute;left:0;top:0;height:44px;width:calc(var(--nw,0)*1px);transform:translateX(calc(var(--nx,0)*1px));border-radius:14px;background:#9184d93d;opacity:var(--no,0);transition:opacity .3s}
+.hud nav a{position:relative;min-height:44px;padding:0 14px;color:var(--fg3)}
+.hud nav a:hover,.hud nav a[aria-current]{color:var(--fg)}
+.hud nav i,.vp{display:none!important}
+.hw:hover{color:var(--hi)}
+.hc{min-height:44px;border-radius:15px;padding:0 20px;font-size:16px;font-weight:550;transition:background-color .2s}.hc:hover{background:var(--hi)}
+@media(max-width:1120px){.hud nav a{padding:0 9px}.hw{display:none}}
+@media(prefers-reduced-motion:reduce){.fit.pre .ft{opacity:1;transform:none}.ft,.mo,.reel{transition:none!important}.hud nav::before{transition:none}}
+
+/* the Sahal facts sit in one row */
+#work .facts dl>div{flex-basis:25%}
+/* at the letter, the island only marks where you are */
+.hw{max-width:120px;overflow:hidden;transition:opacity .3s,visibility 0s}
+.atform .hw{max-width:0;opacity:0;padding-inline:0;margin-right:-10px;visibility:hidden;transition:opacity .2s,visibility 0s .45s}
+.acts{max-width:760px}
+
+/* ---- the reels, the book and MailTrace are moved by the page's own loop, like the tiles, so nothing here is left to the browser to play ---- */
+.bp-b,.bp-lf{animation:none}
+.trace .tmail,.trace .tmail i,.trace .tlens i{transition:none}
+.trace .gate u::before,.trace .gate u::after{transform:scaleY(calc(1 - var(--g,0)*(1 - var(--op))));transition:background-color .3s}
+.trace .gate.gopen u{--g:1}
+.shut .reel,.dealing:not(.ready) .reel{pointer-events:none}
+/* a layer each while they are near, so moving one repaints nothing under it */
+.primed .reel,.primed .f-reel,.pre .ft,.primed .bp-b,.primed .bp-lf,.primed .tmail,.primed .tmail i,.primed .gate u::before,.primed .gate u::after{will-change:transform}
+.primed .tlens i{will-change:transform,opacity}
+/* the line on a slider is a piece of its own, moved directly */
+.wipe::after{content:none}
+.edge{position:absolute;inset-block:0;left:50%;width:2px;margin-left:-1px;background:var(--a);box-shadow:0 0 22px 2px #9184d9b3;pointer-events:none}
+/* the smaller movements too: the gates and the frame in the MailTrace tile, the tick, and a button under the finger */
+.btn{transition:background-color .2s,box-shadow .2s}
+.inbox .ok{transition:none}
+.mg u::before,.mg u::after{transition:background-color .3s}
+.mg u::before,.mg .mgo::before{transform:translateX(calc(var(--g,0)*(var(--ew)*-.5 - 4px)))}
+.mg u::after,.mg .mgo::after{transform:translateX(calc(var(--g,0)*(var(--ew)*.5 + 4px)))}
+.mg .mgo{--g:1}
+.mg b{transition:opacity .3s}

@@ -1,0 +1,297 @@
+/* The Rain Breeze site keeps its own styles, copied from the live page. */
+:root{--f-rain:Archivo,system-ui,sans-serif;--f-cairo:Cairo,Archivo,system-ui,sans-serif;--f-mono:"Geist Mono",ui-monospace,sans-serif;--f-body:Geist,system-ui,sans-serif;--f-display:Geist,system-ui,sans-serif;--demo-paper:#f4f2ee;--demo-card:#fffefb;--demo-ink:#16161a;--demo-rule:#e0ddd5;--demo-body:#55534d;--demo-2:#6b6961;--demo-mono:#6f6c64;--demo-art:linear-gradient(148deg,#d9d4c6 0%,#b9b2a0 100%)}
+
+/* cqw units throughout: every size is a function of the widget's own width,
+   so the demo reflows for real as the seam's container changes. Colours are
+   Rain Breeze's own. */
+.s-root {
+  --navy: #0b1f3a;
+  --blue: #1f5faf;
+  --orange: #f7931e;
+  --copy: #48546c;
+  --line: #e2e6ee;
+  container-type: inline-size;
+  /* Seals each language in its own layer. Without it the English text, which
+     is raised above its photograph, also rises above the Arabic side. */
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #fff;
+  color: var(--navy);
+}
+
+.s-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  /* Fixed: the two typefaces have different line boxes, and a taller bar on
+     one side would step every row below it. */
+  height: clamp(56px, 6.8cqw, 68px);
+  flex: none;
+  padding-inline: clamp(16px, 3.8cqw, 34px);
+  border-bottom: 1px solid var(--line);
+}
+
+.s-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.s-mark {
+  width: clamp(24px, 2.8cqw, 28px);
+  height: auto;
+}
+
+.s-name,
+.s-trade {
+  display: block;
+  font-family: var(--f-rain);
+}
+
+.s-name {
+  font-size: clamp(13px, 1.5cqw, 15px);
+  font-weight: 700;
+}
+
+.s-trade {
+  font-size: clamp(8px, 0.9cqw, 9px);
+  letter-spacing: 0.14em;
+  color: var(--blue);
+}
+
+.s-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1.7cqw, 17px);
+  font-size: clamp(11px, 1.3cqw, 13px);
+  color: var(--copy);
+  white-space: nowrap;
+}
+
+.s-lang {
+  border: 1px solid #c9cfdb;
+  padding: 5px 10px;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.s-burger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.s-burger span {
+  width: 20px;
+  height: 2px;
+  background: var(--navy);
+  display: block;
+}
+
+.s-hero {
+  position: relative;
+  padding: clamp(24px, 4.6cqw, 46px) clamp(16px, 3.8cqw, 34px);
+}
+
+.s-text {
+  position: relative;
+  z-index: 1;
+  width: 49%;
+}
+
+/* Fixed height + ellipsis: the two scripts set this line at different widths,
+   and a wrapped kicker on one side alone would step every row below it. */
+.s-kick {
+  font-size: clamp(11px, 1.2cqw, 12px);
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 14px;
+  height: 1.5em;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s-dash {
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  margin-inline-end: 10px;
+  vertical-align: middle;
+  background: var(--orange);
+}
+
+.s-h1 {
+  font-size: clamp(27px, 4.5cqw, 45px);
+  line-height: 1.14;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.s-sub {
+  font-size: clamp(13.5px, 1.5cqw, 15px);
+  line-height: 1.65;
+  color: var(--copy);
+  margin-bottom: 22px;
+}
+
+.s-acts {
+  display: flex;
+  gap: 10px;
+}
+
+.s-btn {
+  display: inline-block;
+  background: var(--orange);
+  border: 1px solid var(--orange);
+  color: var(--navy);
+  font-size: clamp(12.5px, 1.4cqw, 14px);
+  font-weight: 700;
+  line-height: 20px; /* the same in both typefaces */
+  padding: 10px 20px;
+  white-space: nowrap;
+}
+
+.s-btn--line {
+  background: transparent;
+  border-color: var(--navy);
+}
+
+.s-btn--nav {
+  font-size: inherit;
+  padding: 8px 14px;
+}
+
+.s-art {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 52%;
+  overflow: hidden;
+}
+
+.s-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 50%;
+}
+
+.s-art picture {
+  height: 100%;
+}
+
+/* The photograph dissolves into the page on whichever side the text is. A
+   gradient has no logical direction; a blurred shadow on a logical edge does. */
+.s-art::after {
+  content: '';
+  position: absolute;
+  inset-block: -60px;
+  inset-inline-start: 0;
+  width: 0;
+  box-shadow: 0 0 60px 46px #fff;
+}
+
+/* margin-top:auto pins the card row to the foot of the layer once JS has
+   equalised the two layers to a shared height. */
+.s-cards {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--navy);
+  color: #fff;
+}
+
+/* THE logical property that makes the exhibit true: in RTL this divider
+   moves to the other edge with no second ruleset. */
+.s-card {
+  padding: clamp(15px, 2.2cqw, 21px) clamp(16px, 3.8cqw, 34px);
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.s-card:last-child {
+  border-inline-end: 0;
+}
+
+.s-n {
+  font-family: var(--f-rain);
+  font-size: clamp(11px, 1.2cqw, 12px);
+  font-weight: 700;
+  color: var(--orange);
+  margin-bottom: 5px;
+}
+
+.s-ct {
+  font-size: clamp(14px, 1.6cqw, 16px);
+  line-height: 1.4;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.s-cb {
+  font-size: clamp(12.5px, 1.35cqw, 13.5px);
+  line-height: 1.6;
+  color: #c3cde0;
+}
+
+/* The demo site's own breakpoint — read from the WIDGET's width, not the
+   viewport's. This is why container queries are load-bearing here. */
+@container (max-width: 640px) {
+  .s-nav {
+    display: none;
+  }
+
+  .s-burger {
+    display: flex;
+  }
+
+  .s-hero {
+    padding-bottom: 0;
+  }
+
+  .s-text {
+    width: 100%;
+  }
+
+  .s-cards {
+    grid-template-columns: 1fr;
+  }
+
+  /* The photograph drops under the text, full width. */
+  .s-art {
+    position: relative;
+    width: auto;
+    aspect-ratio: 16 / 7;
+    margin: 22px calc(clamp(16px, 3.8cqw, 34px) * -1) 0;
+  }
+
+  .s-art::after {
+    display: none;
+  }
+
+  /* Names only, so the whole exhibit fits on one phone screen. */
+  .s-cb {
+    display: none;
+  }
+
+  .s-card {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-block: 12px;
+    border-inline-end: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .s-card:last-child {
+    border-bottom: 0;
+  }
+}
+
+.s-card>div:last-child{min-width:0}
