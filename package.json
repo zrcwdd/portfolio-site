@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "A one-page portfolio built around three working interactive exhibits \u2014 a draggable bilingual layout comparison, a live responsive rig, and a scroll-tracked infrastructure wire. Astro 5, TypeScript, zero runtime dependencies.",
+  "description": "My one-page portfolio at mywafito.com/work. Plain HTML, CSS and JavaScript in new-page/, no build step.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
